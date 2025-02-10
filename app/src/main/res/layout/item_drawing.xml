@@ -25,19 +25,21 @@
         android:layout_marginTop="4dp">
 
         <!-- Options Button -->
-        <Button
-            android:id="@+id/optionsButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Options" />
 
         <!-- Drawing Name -->
+
         <TextView
             android:id="@+id/nameText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Drawing Name"
             android:layout_weight="1"
-            android:paddingStart="8dp"/>
+            android:paddingStart="8dp"
+            android:text="Drawing Name" />
+
+        <Button
+            android:id="@+id/optionsButton"
+            android:layout_width="76dp"
+            android:layout_height="wrap_content"
+            android:text="..." />
     </LinearLayout>
 </LinearLayout>

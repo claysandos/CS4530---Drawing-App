@@ -26,9 +26,8 @@ class MainActivity : AppCompatActivity() {
         val newButton = findViewById<Button>(R.id.newButton)
 
         newButton.setOnClickListener {
-            // Since drawing screen is not part of your deliverable,
-            // show a placeholder message.
-            Toast.makeText(this, "Drawing screen not implemented yet", Toast.LENGTH_SHORT).show()
+            // !!! Placeholder code !!! DELETE THIS!!!
+            Toast.makeText(this, "Placeholder text", Toast.LENGTH_SHORT).show()
         }
 
         // Setup RecyclerView for displaying drawing previews in 2 columns
