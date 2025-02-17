@@ -1,5 +1,6 @@
 package com.example.drawingapp
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.Toast
@@ -27,7 +28,10 @@ class MainActivity : AppCompatActivity() {
 
         newButton.setOnClickListener {
             // !!! Placeholder code !!! DELETE THIS!!!
-            Toast.makeText(this, "Placeholder text", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Switch to DrawingActivity", Toast.LENGTH_SHORT).show()
+
+            // Start DrawingActivity intent
+            startActivity(Intent(this, DrawingActivity::class.java))
         }
 
         // Setup RecyclerView for displaying drawing previews in 2 columns
