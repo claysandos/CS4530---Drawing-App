@@ -4,19 +4,48 @@
     android:layout_height="match_parent"
     android:background="#FFFFFF">
 
+    <!-- App Name Text -->
+    <TextView
+        android:id="@+id/tv_app_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Picasso App"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="80dp" />
+
     <!-- Logo/Image for Splash Screen -->
     <ImageView
         android:id="@+id/splashLogo"
         android:layout_width="300dp"
         android:layout_height="536dp"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentBottom="true"
-        android:layout_marginStart="55dp"
-        android:layout_marginTop="40dp"
-        android:layout_marginEnd="55dp"
-        android:layout_marginBottom="118dp"
+        android:layout_centerHorizontal="true"
+        android:layout_below="@id/tv_app_name"
+        android:layout_marginTop="20dp"
         android:src="@drawable/pen_logo" />
+
+    <!-- Button to Open MainActivity -->
+    <Button
+        android:id="@+id/browseDrawing"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Browse Drawings"
+        android:layout_below="@id/splashLogo"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="20dp"
+        android:padding="10dp" />
+
+    <!-- Button to Open DrawingActivity -->
+    <Button
+        android:id="@+id/newDrawing"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="New Drawing"
+        android:layout_below="@id/browseDrawing"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="10dp"
+        android:padding="10dp" />
 
 </RelativeLayout>
