@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 
 /**
- * Main viewModel to store the list of drawings
+ * ViewModel to store and manage the list of drawing items.
  */
 class MainViewModel : ViewModel() {
     // MutableLiveData for the drawing list
