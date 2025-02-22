@@ -64,7 +64,8 @@
                     android:backgroundTint="#FF0101"
                     android:foregroundTint="#E91E63"
                     android:shadowColor="#FF0101"
-                    app:iconTint="#E91E63" />
+                    app:iconTint="#E91E63"
+                    app:rippleColor="#FFFFFFFF" />
 
                 <Button
                     android:id="@+id/orangeButton"
@@ -72,14 +73,16 @@
                     android:layout_height="40dp"
                     android:layout_marginLeft="5dp"
                     android:backgroundTint="#FF8222"
-                    android:shadowColor="#FF8222" />
+                    android:shadowColor="#FF8222"
+                    app:rippleColor="#FFFFFFFF" />
 
                 <Button
                     android:id="@+id/yellowButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:backgroundTint="#FFC107"
-                    android:shadowColor="#FFC107" />
+                    android:backgroundTint="#FFEB3B"
+                    android:shadowColor="#FFEB3B"
+                    app:rippleColor="#FFFFFFFF" />
 
                 <Button
                     android:id="@+id/greenButton"
@@ -87,14 +90,16 @@
                     android:layout_height="40dp"
                     android:layout_marginLeft="5dp"
                     android:backgroundTint="#4CAF50"
-                    android:shadowColor="#4CAF50" />
+                    android:shadowColor="#4CAF50"
+                    app:rippleColor="#FFFFFFFF" />
 
                 <Button
                     android:id="@+id/tealButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:backgroundTint="#00BCD4"
-                    android:shadowColor="#00BCD4" />
+                    android:shadowColor="#00BCD4"
+                    app:rippleColor="#FFFFFFFF" />
 
                 <Button
                     android:id="@+id/blueButton"
@@ -102,14 +107,16 @@
                     android:layout_height="40dp"
                     android:layout_marginLeft="5dp"
                     android:backgroundTint="#0255FD"
-                    android:shadowColor="#0255FD" />
+                    android:shadowColor="#0255FD"
+                    app:rippleColor="#FFFFFFFF" />
 
                 <Button
                     android:id="@+id/purpleButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:backgroundTint="#673AB7"
-                    android:shadowColor="#673AB7" />
+                    android:shadowColor="#673AB7"
+                    app:rippleColor="#FFFFFFFF" />
 
                 <Button
                     android:id="@+id/blackButton"
@@ -117,55 +124,85 @@
                     android:layout_height="40dp"
                     android:layout_marginLeft="5dp"
                     android:backgroundTint="#000000"
-                    android:shadowColor="#000000" />
+                    android:shadowColor="#000000"
+                    app:rippleColor="#FFFFFFFF" />
             </androidx.gridlayout.widget.GridLayout>
 
-            <LinearLayout
-                android:id="@+id/brushSizeLayout"
-                android:layout_width="match_parent"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/brushLayout"
+                android:layout_width="250dp"
                 android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical">
+                android:layout_marginLeft="20dp">
 
                 <TextView
                     android:id="@+id/brushSizeSliderLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:text="Brush Size" />
+                    android:layout_gravity="bottom"
+                    android:layout_marginTop="20dp"
+                    android:gravity="bottom|center_horizontal"
+                    android:text="Brush Size"
+                    android:textColor="#000000"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/brushSizeSlider"
-                    android:layout_width="165dp"
-                    android:layout_height="25dp"
-                    android:orientation="horizontal" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/shapesLayout"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical">
+                    android:layout_width="250dp"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="#9C27B0"
+                    android:foregroundTint="#9C27B0"
+                    android:orientation="horizontal"
+                    app:haloColor="#FFFFFF"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/brushSizeSliderLabel"
+                    app:thumbColor="#FFFFFFFF"
+                    app:thumbHeight="30dp"
+                    app:thumbStrokeColor="#3F51B5"
+                    app:thumbWidth="10dp"
+                    app:tickColor="#FFFFFFFF"
+                    app:trackColor="#757474"
+                    app:trackHeight="12dp" />
 
                 <ToggleButton
-                    android:id="@+id/rectangleButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#FD0202"
-                    android:textOff="Rectangle"
-                    android:textOn="Rectangle" />
+                    android:id="@+id/eraserToggleButton"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:layout_marginStart="40dp"
+                    android:background="#757474"
+                    android:drawableTop="@android:drawable/ic_menu_delete"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/brushSizeSlider" />
 
                 <ToggleButton
-                    android:id="@+id/circleButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#FD0202"
-                    android:textOff="Circle"
-                    android:textOn="Circle" />
+                    android:id="@+id/rectangleToggleButton"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:layout_marginStart="10dp"
+                    android:background="#757474"
+                    android:drawableTop="?android:attr/listChoiceIndicatorMultiple"
+                    android:drawablePadding="0dp"
+                    android:drawableTint="#000000"
+                    app:layout_constraintStart_toEndOf="@+id/eraserToggleButton"
+                    app:layout_constraintTop_toBottomOf="@+id/brushSizeSlider" />
 
-            </LinearLayout>
+                <ToggleButton
+                    android:id="@+id/circleToggleButton"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="40dp"
+                    android:background="#757474"
+                    android:drawableTop="?android:attr/listChoiceIndicatorSingle"
+                    android:drawablePadding="0dp"
+                    android:drawableTint="#000000"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@+id/rectangleToggleButton"
+                    app:layout_constraintTop_toBottomOf="@+id/brushSizeSlider" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
         </LinearLayout>
     </HorizontalScrollView>

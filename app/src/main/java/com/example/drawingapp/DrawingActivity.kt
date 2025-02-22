@@ -2,7 +2,6 @@ package com.example.drawingapp
 
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
@@ -47,9 +46,12 @@ class DrawingActivity : AppCompatActivity() {
         // Brush Size Slider
         val brushSizeSlider = findViewById<Slider>(R.id.brushSizeSlider)
 
+        // Eraser Toggle Button
+        val eraserToggleButton = findViewById<ToggleButton>(R.id.eraserToggleButton)
+
         // Shape Toggle Buttons
-        val rectangleButton = findViewById<ToggleButton>(R.id.rectangleButton)
-        val circleButton = findViewById<ToggleButton>(R.id.circleButton)
+        val rectangleToggleButton = findViewById<ToggleButton>(R.id.rectangleToggleButton)
+        val circleToggleButton = findViewById<ToggleButton>(R.id.circleToggleButton)
 
         // Back button listener to navigate back to saved drawings
         backButton.setOnClickListener{
@@ -60,41 +62,81 @@ class DrawingActivity : AppCompatActivity() {
         // Red button listener to change the brush color
         redButton.setOnClickListener{
             canvas.setBrushColor(redButton.shadowColor)
+
+            if(eraserToggleButton.isChecked){
+                eraserToggleButton.isChecked = false
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+            }
         }
 
         // Orange button listener to change the brush color
         orangeButton.setOnClickListener{
             canvas.setBrushColor(orangeButton.shadowColor)
+
+            if(eraserToggleButton.isChecked){
+                eraserToggleButton.isChecked = false
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+            }
         }
 
         // Yellow button listener to change the brush color
         yellowButton.setOnClickListener{
             canvas.setBrushColor(yellowButton.shadowColor)
+
+            if(eraserToggleButton.isChecked){
+                eraserToggleButton.isChecked = false
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+            }
         }
 
         // Green button listener to change the brush color
         greenButton.setOnClickListener{
             canvas.setBrushColor(greenButton.shadowColor)
+
+            if(eraserToggleButton.isChecked){
+                eraserToggleButton.isChecked = false
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+            }
         }
 
         // Teal button listener to change the brush color
         tealButton.setOnClickListener{
             canvas.setBrushColor(tealButton.shadowColor)
+
+            if(eraserToggleButton.isChecked){
+                eraserToggleButton.isChecked = false
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+            }
         }
 
         // Blue button listener to change the brush color
         blueButton.setOnClickListener{
             canvas.setBrushColor(blueButton.shadowColor)
+
+            if(eraserToggleButton.isChecked){
+                eraserToggleButton.isChecked = false
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+            }
         }
 
         // Purple button listener to change the brush color
         purpleButton.setOnClickListener{
             canvas.setBrushColor(purpleButton.shadowColor)
+
+            if(eraserToggleButton.isChecked){
+                eraserToggleButton.isChecked = false
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+            }
         }
 
         // Black button listener to change the brush color
         blackButton.setOnClickListener{
             canvas.setBrushColor(blackButton.shadowColor)
+
+            if(eraserToggleButton.isChecked){
+                eraserToggleButton.isChecked = false
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+            }
         }
 
         // Brush size slider listener to update the brush size
@@ -102,34 +144,66 @@ class DrawingActivity : AppCompatActivity() {
             canvas.setBrushSize(value)
         }
 
-        // Rectangle toggle button listener to set rectangle as current shape and deactivate other shapes
-        rectangleButton.setOnCheckedChangeListener{ buttonView, isChecked ->
-            if(isChecked){
-                rectangleButton.setBackgroundResource(R.color.red)
-                canvas.setShape("")
+        // Eraser toggle button listener to toggle eraser functionality on or off
+        eraserToggleButton.setOnClickListener{
+            if(!eraserToggleButton.isChecked){
+                eraserToggleButton.setBackgroundResource(R.color.gray)
+                canvas.toggleErase("OFF")
             }else{
-                rectangleButton.setBackgroundResource(R.color.green)
-                canvas.setShape("Rectangle")
+                eraserToggleButton.setBackgroundResource(R.color.white)
+                canvas.toggleErase("ON")
 
-                if(circleButton.isChecked){
-                    circleButton.isChecked = false
-                    circleButton.setBackgroundResource(R.color.red)
+                if(rectangleToggleButton.isChecked){
+                    rectangleToggleButton.isChecked = false
+                    rectangleToggleButton.setBackgroundResource(R.color.gray)
+                    canvas.setShape("")
+                }
+                if(circleToggleButton.isChecked){
+                    circleToggleButton.isChecked = false
+                    circleToggleButton.setBackgroundResource(R.color.gray)
+                    canvas.setShape("")
                 }
             }
         }
 
-        // Circle toggle button listener to set circle as current shape and deactivate other shapes
-        circleButton.setOnCheckedChangeListener{ buttonView, isChecked ->
-            if(isChecked){
-                circleButton.setBackgroundResource(R.color.red)
+        // Rectangle toggle button listener to toggle rectangle functionality on or off
+        rectangleToggleButton.setOnClickListener{
+            if(!rectangleToggleButton.isChecked){
+                rectangleToggleButton.setBackgroundResource(R.color.gray)
                 canvas.setShape("")
             }else{
-                circleButton.setBackgroundResource(R.color.green)
+                rectangleToggleButton.setBackgroundResource(R.color.white)
+                canvas.setShape("Rectangle")
+
+                if(circleToggleButton.isChecked){
+                    circleToggleButton.isChecked = false
+                    circleToggleButton.setBackgroundResource(R.color.gray)
+                }
+                if(eraserToggleButton.isChecked){
+                    eraserToggleButton.isChecked = false
+                    eraserToggleButton.setBackgroundResource(R.color.gray)
+                    canvas.toggleErase("OFF")
+                }
+            }
+        }
+
+        // Circle toggle button listener to toggle circle functionality on or off
+        circleToggleButton.setOnClickListener{
+            if(!circleToggleButton.isChecked){
+                circleToggleButton.setBackgroundResource(R.color.gray)
+                canvas.setShape("")
+            }else{
+                circleToggleButton.setBackgroundResource(R.color.white)
                 canvas.setShape("Circle")
 
-                if(rectangleButton.isChecked){
-                    rectangleButton.isChecked = false
-                    rectangleButton.setBackgroundResource(R.color.red)
+                if(rectangleToggleButton.isChecked){
+                    rectangleToggleButton.isChecked = false
+                    rectangleToggleButton.setBackgroundResource(R.color.gray)
+                }
+                if(eraserToggleButton.isChecked){
+                    eraserToggleButton.isChecked = false
+                    eraserToggleButton.setBackgroundResource(R.color.gray)
+                    canvas.toggleErase("OFF")
                 }
             }
         }

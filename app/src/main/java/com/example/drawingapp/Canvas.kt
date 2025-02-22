@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
+import android.util.Log
 import android.view.MotionEvent
 
 /**
@@ -38,12 +39,17 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
     private var bitmap: Bitmap? = null
     // Canvas to draw on
     private var canvas: Canvas? = null
+    // Brush color before toggling eraser
+    private var colorBeforeErasing: Int = 0
+    // Boolean representing if shape is still being dragged
+    private var preview: Boolean = false
 
     init{
         brush.color = Color.BLACK
-        brush.strokeWidth = 5f
+        brush.strokeWidth = 10f
         brush.isAntiAlias = true
         brush.style = Paint.Style.STROKE
+        brush.strokeCap = Paint.Cap.ROUND
     }
 
     @Override
@@ -62,16 +68,27 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
 
         // X and Y dimensions for shape
         val x: Float = endX - startX
+        Log.e("LENGTH X: ", "X: " + x)
         val y: Float = endY - startY
+        Log.e("LENGTH Y: ", "Y: " + y)
 
         drawable?.let{
             it.draw(canvas)
         }
 
         if(drawRectangle){
-            this.canvas?.drawRect(startX, endY, endX, startY, brush)
+            if(!preview){
+                this.canvas?.drawRect(startX, endY, endX, startY, brush)
+            }else{
+                this.canvas?.drawCircle(startX, startY, 0.25f, brush)
+                // Preview?
+            }
         }else if(drawCircle){
-            this.canvas?.drawCircle(endX, endY, Math.abs(x/2), brush)
+            if(!preview){
+                this.canvas?.drawCircle(startX + (x/2), startY + (y/2), Math.abs(x/2), brush)
+            }else{
+                // Preview?
+            }
         }else{
             this.canvas?.drawPath(path, brush)
         }
@@ -83,27 +100,53 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
         if(drawRectangle){
             when(event?.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    // Starting coordinates for circle
+                    // Start coordinates for rectangle
                     startX = event.getX()
                     startY = event.getY()
+
+                    preview = true
+                    invalidate()
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    // Ending coordinates for circle
+                    // End coordinates for rectangle
                     endX = event.getX()
                     endY = event.getY()
+
+                    preview = true
+                }
+                MotionEvent.ACTION_UP -> {
+                    // End coordinates for circle
+                    endX = event.getX()
+                    endY = event.getY()
+
+                    preview = false
+                    invalidate()
                 }
             }
         }else if(drawCircle){
             when(event?.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    // Starting coordinates for circle
+                    // Start coordinates for circle
                     startX = event.getX()
                     startY = event.getY()
+
+                    preview = true
+                    invalidate()
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    // Ending coordinates for circle
+                    // End coordinates for circle
                     endX = event.getX()
                     endY = event.getY()
+
+                    preview = true
+                }
+                MotionEvent.ACTION_UP -> {
+                    // End coordinates for circle
+                    endX = event.getX()
+                    endY = event.getY()
+
+                    preview = false
+                    invalidate()
                 }
             }
         }else{
@@ -111,15 +154,17 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
                 MotionEvent.ACTION_DOWN -> {
                     // New path to draw
                     path = Path()
+                    // Start coordinates for path
                     path.moveTo(event.getX(), event.getY())
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    // End coordinates for path
                     path.lineTo(event.getX(), event.getY())
                 }
             }
+            invalidate()
         }
-        invalidate()
         return true
     }
 
@@ -133,12 +178,26 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
     }
 
     /**
+     * Method to toggle the eraser functionality on or off
+     *
+     * @param state - eraser state to switch to
+     */
+    fun toggleErase(state: String){
+        if(state == "ON"){
+            colorBeforeErasing = brush.color
+            brush.setColor(Color.WHITE)
+        }else{
+            brush.setColor(colorBeforeErasing)
+        }
+    }
+
+    /**
      * Method to set the brush size being drawn
      *
      * @param size - size to set the brush to
      */
     fun setBrushSize(size: Float){
-        brush.strokeWidth = size * 100
+        brush.strokeWidth = (size * 100) + 10
     }
 
     /**
