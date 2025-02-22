@@ -1,7 +1,7 @@
 package com.example.drawingapp
 
+import android.app.AlertDialog
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
@@ -53,10 +53,14 @@ class DrawingActivity : AppCompatActivity() {
         val rectangleToggleButton = findViewById<ToggleButton>(R.id.rectangleToggleButton)
         val circleToggleButton = findViewById<ToggleButton>(R.id.circleToggleButton)
 
-        // Back button listener to navigate back to saved drawings
+        // Back button listener to prompt the user to save and navigate back to saved drawings
         backButton.setOnClickListener{
-            // Start MainActivity intent
-            startActivity(Intent(this, MainActivity::class.java))
+            if(canvas.getCanvasEdited()){
+                savePrompt("NEW")
+            }else{
+                // Start MainActivity intent
+                startActivity(Intent(this, MainActivity::class.java))
+            }
         }
 
         // Red button listener to change the brush color
@@ -207,5 +211,44 @@ class DrawingActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+    /**
+     * Method to display a save prompt to save new drawing or changes to existing drawing
+     *
+     * @param saveState - state representing whether the drawing already exists
+     */
+    fun savePrompt(saveState: String){
+        val builder = AlertDialog.Builder(this)
+        if(saveState == "NEW"){
+            builder.setTitle("Save Drawing")
+                .setMessage("Do you want to save your new drawing?")
+                .setCancelable(false)
+                .setPositiveButton("Save"){ dialog, id ->
+                    // SAVE DRAWING
+                }
+                .setNegativeButton("Don't Save"){ dialog, id ->
+                    // Start MainActivity intent
+                    startActivity(Intent(this, MainActivity::class.java))
+                }
+                .setNeutralButton("Cancel"){ dialog, id ->
+                    dialog.dismiss()
+                }
+        }else{
+            builder.setTitle("Save Changes")
+                .setMessage("Do you want to save your changes to your existing drawing?")
+                .setCancelable(false)
+                .setPositiveButton("Save"){ dialog, id ->
+                    // SAVE CHANGES TO DRAWING
+                }
+                .setNegativeButton("Don't Save"){ dialog, id ->
+                    // Start MainActivity intent
+                    startActivity(Intent(this, MainActivity::class.java))
+                }
+                .setNeutralButton("Cancel"){ dialog, id ->
+                    dialog.dismiss()
+                }
+        }
+        val alert = builder.create()
+        alert.show()
     }
 }

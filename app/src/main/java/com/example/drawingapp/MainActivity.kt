@@ -14,7 +14,6 @@ import androidx.recyclerview.widget.RecyclerView
  * Displays 2 rows of pictures with thumbnails and button to edit, remove, or share them.
  */
 class MainActivity : AppCompatActivity() {
-
     // Obtain ViewModel instance
     private val viewModel: MainViewModel by viewModels()
 
@@ -27,9 +26,6 @@ class MainActivity : AppCompatActivity() {
         val newButton = findViewById<Button>(R.id.newButton)
 
         newButton.setOnClickListener {
-            // !!! Placeholder code !!! DELETE THIS!!!
-            Toast.makeText(this, "Switch to DrawingActivity", Toast.LENGTH_SHORT).show()
-
             // Start DrawingActivity intent
             startActivity(Intent(this, DrawingActivity::class.java))
         }

@@ -1,5 +1,6 @@
 package com.example.drawingapp
 
+import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 /**
  *  Data class representing a drawing item
  */
-data class DrawingItem(val name: String, val imageResId: Int)
+data class DrawingItem(val name: String, val drawable: Drawable)
 
 // RecyclerView Adapter for displaying drawing items
 class DrawingAdapter(
@@ -44,7 +45,7 @@ class DrawingAdapter(
 
         fun bind(drawing: DrawingItem) {
             // Set the image and name for the drawing item
-            previewImage.setImageResource(drawing.imageResId)
+            previewImage.setImageDrawable(drawing.drawable)
             nameText.text = drawing.name
         }
     }

@@ -7,13 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
-import android.util.Log
 import android.view.MotionEvent
-
-/**
- * Custom data class to store the current circle to draw
- */
-data class CurrentCircle(val cX: Int, val cY: Int, val radius: Int, val paint: Paint)
 
 /**
  * Custom ImageView class to display saved drawing (if applicable) and handle drawing functionality
@@ -43,6 +37,8 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
     private var colorBeforeErasing: Int = 0
     // Boolean representing if shape is still being dragged
     private var preview: Boolean = false
+    // Boolean representing whether the canvas has been edited
+    private var canvasEdited: Boolean = false
 
     init{
         brush.color = Color.BLACK
@@ -66,11 +62,9 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        // X and Y dimensions for shape
-        val x: Float = endX - startX
-        Log.e("LENGTH X: ", "X: " + x)
-        val y: Float = endY - startY
-        Log.e("LENGTH Y: ", "Y: " + y)
+        // X and Y shape dimensions
+        val xLength: Float = endX - startX
+        val yLength: Float = endY - startY
 
         drawable?.let{
             it.draw(canvas)
@@ -85,7 +79,7 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
             }
         }else if(drawCircle){
             if(!preview){
-                this.canvas?.drawCircle(startX + (x/2), startY + (y/2), Math.abs(x/2), brush)
+                this.canvas?.drawCircle(startX + (xLength/2), startY + (yLength/2), Math.abs(xLength/2), brush)
             }else{
                 // Preview?
             }
@@ -97,6 +91,7 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
 
     @Override
     override fun onTouchEvent(event: MotionEvent?): Boolean {
+        canvasEdited = true
         if(drawRectangle){
             when(event?.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -216,5 +211,14 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
             drawRectangle = false
             drawCircle = false
         }
+    }
+
+    /**
+     * Method to get whether the canvas has been edited
+     *
+     * @return - boolean representing whether the canvas has been edited
+     */
+    fun getCanvasEdited() : Boolean{
+        return canvasEdited
     }
 }
