@@ -221,4 +221,13 @@ class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.wi
     fun getCanvasEdited() : Boolean{
         return canvasEdited
     }
+
+    /**
+     * Method to get the bitmap
+     *
+     * @return - bitmap representing the drawing
+     */
+    fun getBitMap() : Bitmap?{
+        return bitmap
+    }
 }
