@@ -75,7 +75,6 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
 
         drawable?.draw(canvas)
 
-        // 도형 그리기
         if (drawRectangle) {
             if (!preview) {
                 // rectangle

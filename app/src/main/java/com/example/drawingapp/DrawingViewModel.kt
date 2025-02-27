@@ -11,7 +11,7 @@ class DrawingViewModel : ViewModel() {
     val brushColor: LiveData<Int>
         get() = _brushColor
 
-    private val _brushSize = MutableLiveData<Float>(0.1f)  // 예: Slider로부터 0~1 값이 들어온다고 가정
+    private val _brushSize = MutableLiveData<Float>(0.1f)
     val brushSize: LiveData<Float>
         get() = _brushSize
 
