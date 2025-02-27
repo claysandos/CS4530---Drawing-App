@@ -61,12 +61,10 @@ class Canvas @JvmOverloads constructor(
     override fun onDraw(canvas: android.graphics.Canvas) {
         super.onDraw(canvas)
 
-        // Draw the underlying bitmap (which has our "permanent" drawing so far)
         bitmap?.let {
             canvas.drawBitmap(it, 0f, 0f, null)
         }
 
-        // If we're drawing a shape or path in "preview" mode, do it on top of the bitmap
         val vm = drawingViewModel ?: return
         val xLength = (vm.endX.value ?: 0f) - (vm.startX.value ?: 0f)
         val yLength = (vm.endY.value ?: 0f) - (vm.startY.value ?: 0f)
@@ -101,8 +99,6 @@ class Canvas @JvmOverloads constructor(
             }
         } else {
             // Freehand path
-            // If you want to do a "preview," you'd draw path on normal canvas
-            // Otherwise, you draw it "permanently" on bitmapCanvas
             bitmapCanvas?.drawPath(vm.path.value ?: Path(), brush)
         }
 
@@ -185,8 +181,6 @@ class Canvas @JvmOverloads constructor(
      * Method to set the shape being drawn
      */
     fun setShape(shape: String) {
-        // Not strictly needed if we rely on the ViewModel,
-        // but included if you call this from the observer in DrawingActivity
         when (shape) {
             "Rectangle" -> {
                 drawingViewModel?.drawRectangle?.value = true
