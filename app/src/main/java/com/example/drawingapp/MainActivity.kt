@@ -8,8 +8,16 @@ import androidx.fragment.app.Fragment
 import com.example.drawingapp.databinding.ActivityMainBinding
 
 /**
- * MainActivity of the drawing app.
- * Displays 2 rows of pictures with thumbnails and button to edit, remove, or share them.
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
+ * MainActivity of the drawing app to:
+ * - Display animated splash screen on first load
+ * - Navigate to SplashFragment on first load
+ * - Hold the VM to store all saved drawing data for the DrawingListFragment recycler view
+ * - Navigate between fragments and set the current fragment title
  */
 class MainActivity : AppCompatActivity() {
     private val activityMainBinding: ActivityMainBinding by lazy {
@@ -34,7 +42,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Function to set current fragment and update fragment title text
+     * Method to set current fragment and update current fragment title text
      *
      * @param fragment - fragment to navigate to
      * @param fragmentName - fragment title to set

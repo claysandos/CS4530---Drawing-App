@@ -1,20 +1,24 @@
 package com.example.drawingapp
 
 import android.app.AlertDialog
-import android.graphics.Bitmap
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.graphics.drawable.toBitmap
-import androidx.core.graphics.drawable.toDrawable
 import com.example.drawingapp.databinding.FragmentDrawingBinding
 
 /**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
  *
- *
- *
+ * DrawingFragment class to:
+ * - Display drawing canvas
+ * - Handle toolbar functionality
+ * - Handle save functionality
  */
 class DrawingFragment : Fragment(R.layout.fragment_drawing) {
     override fun onCreateView(

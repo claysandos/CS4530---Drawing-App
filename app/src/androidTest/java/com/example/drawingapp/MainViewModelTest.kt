@@ -8,6 +8,11 @@ import org.junit.Before
 import org.junit.Test
 
 /**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
  * Unit tests for MainViewModel without using InstantTaskExecutorRule.
  * We set a custom delegate on ArchTaskExecutor so that setValue is executed on the "main" thread.
  */

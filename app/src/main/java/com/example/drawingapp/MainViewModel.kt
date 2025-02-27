@@ -4,15 +4,24 @@ import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.update
+
 /**
  * Data class representing a drawing item
  */
 data class DrawingItem(val name: String, val drawing: Bitmap?)
 
 /**
- * ViewModel to store and manage the list of drawing items.
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
+ * ViewModel class to:
+ * - Store number of saved drawings
+ * - Store drawing list data (model) that the view can see (view-model)
+ * - Add and remove drawings to/from drawing list
+ * - Get number of saved drawings
  */
 class MainViewModel : ViewModel() {
     // Keeps track of number of saved drawings

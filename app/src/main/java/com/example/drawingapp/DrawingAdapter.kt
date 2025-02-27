@@ -5,7 +5,16 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.drawingapp.databinding.ItemDrawingBinding
 
-// RecyclerView Adapter for displaying drawing items
+/**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
+ * RecyclerView DrawingAdapter class to:
+ * - Adapt drawing items to recycler view
+ * - Handle delete saved drawing functionality
+ */
 class DrawingAdapter(
     private var drawings: List<DrawingItem>,
     private val onDeleteDrawing: (drawingItem: DrawingItem) -> Unit
@@ -37,7 +46,7 @@ class DrawingAdapter(
         holder.drawingItemBinding.previewImage.setImageBitmap(drawingItem.drawing)
         holder.drawingItemBinding.nameText.text = drawingItem.name
         holder.drawingItemBinding.deleteButton.setOnClickListener {
-            // Trigger the provided lambda when the options button is clicked
+            // Delete the saved drawing on delete button click
             onDeleteDrawing(drawingItem)
         }
     }

@@ -5,14 +5,18 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.example.drawingapp.databinding.FragmentDrawingBinding
 import com.example.drawingapp.databinding.FragmentSplashBinding
 
 /**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
  *
- *
- *
+ * SplashFragment class to:
+ * - Display "Splash" screen on first load
+ * - Navigate to DrawingListFragment on "Browse Drawings" button click
+ * - Navigate to DrawingFragment on "New Drawing" button click
  */
 class SplashFragment : Fragment(R.layout.fragment_splash) {
     override fun onCreateView(

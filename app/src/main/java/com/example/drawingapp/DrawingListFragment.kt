@@ -14,9 +14,15 @@ import com.example.drawingapp.databinding.FragmentDrawingListBinding
 import kotlinx.coroutines.launch
 
 /**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
  *
- *
- *
+ * DrawingListFragment class to:
+ * - Display drawing list recycler view
+ * - Navigate to DrawingFragment on "New" button click
+ * - Remove a saved drawing on "Delete" button click
  */
 class DrawingListFragment : Fragment(R.layout.fragment_drawing_list) {
     override fun onCreateView(

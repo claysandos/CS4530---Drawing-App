@@ -10,6 +10,11 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 
 /**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
  * Custom ImageView class to display saved drawing (if applicable) and handle drawing functionality
  */
 class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.widget.AppCompatImageView(context, attributes){
