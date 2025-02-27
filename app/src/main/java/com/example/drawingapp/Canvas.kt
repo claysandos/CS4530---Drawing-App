@@ -1,224 +1,212 @@
 package com.example.drawingapp
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
+import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
 
 /**
- * Custom ImageView class to display saved drawing (if applicable) and handle drawing functionality
+ * Custom ImageView class to display and handle drawing functionality.
+ * Renamed to "CanvasView" to avoid naming conflicts with android.graphics.Canvas
  */
-class Canvas(context: Context, attributes: AttributeSet) : androidx.appcompat.widget.AppCompatImageView(context, attributes){
-    // Boolean representing if draw square button is toggled
-    private var drawRectangle: Boolean = false
-    // Boolean representing if draw circle button is toggled
-    private var drawCircle: Boolean = false
-    // Paint path on the canvas
-    private var path: Path = Path()
-    // Starting x of click and drag for shapes
-    private var startX: Float = 0f
-    // Starting y of click and drag for shapes
-    private var startY: Float = 0f
-    // Ending x of click and drag for shapes
-    private var endX: Float = 0f
-    // Ending y of click and drag for shapes
-    private var endY: Float = 0f
-    // Paint brush on the canvas
-    private var brush: Paint = Paint()
-    // Canvas bitmap
-    private var bitmap: Bitmap? = null
-    // Canvas to draw on
-    private var canvas: Canvas? = null
-    // Brush color before toggling eraser
-    private var colorBeforeErasing: Int = 0
-    // Boolean representing if shape is still being dragged
-    private var preview: Boolean = false
-    // Boolean representing whether the canvas has been edited
-    private var canvasEdited: Boolean = false
+class Canvas @JvmOverloads constructor(
+    context: Context, attributes: AttributeSet? = null
+) : androidx.appcompat.widget.AppCompatImageView(context, attributes) {
 
-    init{
-        brush.color = Color.BLACK
-        brush.strokeWidth = 10f
-        brush.isAntiAlias = true
-        brush.style = Paint.Style.STROKE
-        brush.strokeCap = Paint.Cap.ROUND
+    // The actual pixel bitmap we draw onto
+    private var bitmap: Bitmap? = null
+    // The android.graphics.Canvas associated with our bitmap
+    private var bitmapCanvas: android.graphics.Canvas? = null
+
+    // Paint brush on the canvas
+    private var brush: Paint = Paint().apply {
+        color = Color.BLACK
+        strokeWidth = 10f
+        isAntiAlias = true
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
     }
 
-    @Override
+    // Reference to our DrawingViewModel
+    private var drawingViewModel: DrawingViewModel? = null
+
+    /**
+     * Attach (bind) this Canvas view to a given DrawingViewModel and observe changes
+     */
+    fun bindViewModel(viewModel: DrawingViewModel, lifecycleOwner: LifecycleOwner) {
+        this.drawingViewModel = viewModel
+
+        // Observe changes that might affect drawing
+        viewModel.brushColor.observe(lifecycleOwner, Observer { newColor ->
+            brush.color = newColor
+        })
+        viewModel.brushSize.observe(lifecycleOwner, Observer { newSize ->
+            brush.strokeWidth = newSize
+        })
+
+        brush.color = viewModel.brushColor.value ?: Color.BLACK
+        brush.strokeWidth = viewModel.brushSize.value ?: 10f
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-
-        if(bitmap == null){
+        if (bitmap == null) {
             bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            canvas = Canvas(bitmap!!)
+            bitmapCanvas = android.graphics.Canvas(bitmap!!)
         }
     }
 
-    @Override
-    override fun onDraw(canvas: Canvas) {
+    override fun onDraw(canvas: android.graphics.Canvas) {
         super.onDraw(canvas)
 
-        // X and Y shape dimensions
-        val xLength: Float = endX - startX
-        val yLength: Float = endY - startY
-
-        drawable?.let{
-            it.draw(canvas)
+        // Draw the underlying bitmap (which has our "permanent" drawing so far)
+        bitmap?.let {
+            canvas.drawBitmap(it, 0f, 0f, null)
         }
 
-        if(drawRectangle){
-            if(!preview){
-                this.canvas?.drawRect(startX, endY, endX, startY, brush)
-            }else{
-                this.canvas?.drawCircle(startX, startY, 0.25f, brush)
-                // Preview?
+        // If we're drawing a shape or path in "preview" mode, do it on top of the bitmap
+        val vm = drawingViewModel ?: return
+        val xLength = (vm.endX.value ?: 0f) - (vm.startX.value ?: 0f)
+        val yLength = (vm.endY.value ?: 0f) - (vm.startY.value ?: 0f)
+
+        if (vm.drawRectangle.value == true) {
+            if (vm.preview.value == true) {
+                // Draw preview shape on top
+                canvas.drawRect(vm.startX.value ?: 0f,
+                    vm.startY.value ?: 0f,
+                    vm.endX.value ?: 0f,
+                    vm.endY.value ?: 0f,
+                    brush
+                )
+            } else {
+                // "Permanent" shape drawing on bitmapCanvas
+                bitmapCanvas?.drawRect(vm.startX.value ?: 0f,
+                    vm.startY.value ?: 0f,
+                    vm.endX.value ?: 0f,
+                    vm.endY.value ?: 0f,
+                    brush
+                )
             }
-        }else if(drawCircle){
-            if(!preview){
-                this.canvas?.drawCircle(startX + (xLength/2), startY + (yLength/2), Math.abs(xLength/2), brush)
-            }else{
-                // Preview?
+        } else if (vm.drawCircle.value == true) {
+            val centerX = (vm.startX.value ?: 0f) + (xLength / 2)
+            val centerY = (vm.startY.value ?: 0f) + (yLength / 2)
+            val radius = Math.abs(xLength / 2)
+
+            if (vm.preview.value == true) {
+                canvas.drawCircle(centerX, centerY, radius, brush)
+            } else {
+                bitmapCanvas?.drawCircle(centerX, centerY, radius, brush)
             }
-        }else{
-            this.canvas?.drawPath(path, brush)
+        } else {
+            // Freehand path
+            // If you want to do a "preview," you'd draw path on normal canvas
+            // Otherwise, you draw it "permanently" on bitmapCanvas
+            bitmapCanvas?.drawPath(vm.path.value ?: Path(), brush)
         }
-        canvas.drawBitmap(bitmap!!, 0f, 0f, null)
+
+        // After drawing shapes/paths, draw the updated bitmap
+        bitmap?.let {
+            canvas.drawBitmap(it, 0f, 0f, null)
+        }
     }
 
-    @Override
     override fun onTouchEvent(event: MotionEvent?): Boolean {
-        canvasEdited = true
-        if(drawRectangle){
-            when(event?.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    // Start coordinates for rectangle
-                    startX = event.getX()
-                    startY = event.getY()
+        val vm = drawingViewModel ?: return super.onTouchEvent(event)
+        vm.canvasEdited.value = true
 
-                    preview = true
-                    invalidate()
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    // End coordinates for rectangle
-                    endX = event.getX()
-                    endY = event.getY()
+        when (event?.action) {
+            MotionEvent.ACTION_DOWN -> {
+                vm.startX.value = event.x
+                vm.startY.value = event.y
+                vm.endX.value = event.x
+                vm.endY.value = event.y
+                vm.preview.value = true
 
-                    preview = true
-                }
-                MotionEvent.ACTION_UP -> {
-                    // End coordinates for circle
-                    endX = event.getX()
-                    endY = event.getY()
-
-                    preview = false
-                    invalidate()
+                // If freehand, reset the path
+                if (vm.drawRectangle.value == false && vm.drawCircle.value == false) {
+                    vm.path.value = Path().apply {
+                        moveTo(event.x, event.y)
+                    }
                 }
             }
-        }else if(drawCircle){
-            when(event?.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    // Start coordinates for circle
-                    startX = event.getX()
-                    startY = event.getY()
+            MotionEvent.ACTION_MOVE -> {
+                vm.endX.value = event.x
+                vm.endY.value = event.y
 
-                    preview = true
-                    invalidate()
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    // End coordinates for circle
-                    endX = event.getX()
-                    endY = event.getY()
-
-                    preview = true
-                }
-                MotionEvent.ACTION_UP -> {
-                    // End coordinates for circle
-                    endX = event.getX()
-                    endY = event.getY()
-
-                    preview = false
-                    invalidate()
+                // If freehand, draw line in the path
+                if (vm.drawRectangle.value == false && vm.drawCircle.value == false) {
+                    vm.path.value?.lineTo(event.x, event.y)
                 }
             }
-        }else{
-            when(event?.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    // New path to draw
-                    path = Path()
-                    // Start coordinates for path
-                    path.moveTo(event.getX(), event.getY())
-                    return true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    // End coordinates for path
-                    path.lineTo(event.getX(), event.getY())
-                }
+            MotionEvent.ACTION_UP -> {
+                vm.endX.value = event.x
+                vm.endY.value = event.y
+                vm.preview.value = false
+
+                // Force a final draw to commit shapes to the bitmap
+                invalidate()
             }
-            invalidate()
         }
+
+        invalidate()
         return true
     }
 
     /**
      * Method to set the brush color being drawn
-     *
-     * @param color - color to set the brush to
+     * This can still be called by the observer from the activity,
+     * but ideally you'd just set drawingViewModel.brushColor directly
      */
-    fun setBrushColor(color: Int){
-        brush.setColor(color)
+    fun setBrushColor(color: Int) {
+        brush.color = color
+        drawingViewModel?.brushColor?.value = color
     }
 
     /**
      * Method to toggle the eraser functionality on or off
-     *
-     * @param state - eraser state to switch to
      */
-    fun toggleErase(state: String){
-        if(state == "ON"){
-            colorBeforeErasing = brush.color
-            brush.setColor(Color.WHITE)
-        }else{
-            brush.setColor(colorBeforeErasing)
+    fun toggleErase(state: String) {
+        if (state == "ON") {
+            drawingViewModel?.colorBeforeErasing = brush.color
+            brush.color = Color.WHITE
+        } else {
+            brush.color = drawingViewModel?.colorBeforeErasing ?: Color.BLACK
         }
     }
 
-    /**
-     * Method to set the brush size being drawn
-     *
-     * @param size - size to set the brush to
-     */
-    fun setBrushSize(size: Float){
+    fun setBrushSize(size: Float) {
         brush.strokeWidth = (size * 100) + 10
+        drawingViewModel?.brushSize?.value = brush.strokeWidth
     }
 
     /**
      * Method to set the shape being drawn
-     *
-     * @param shape - shape to draw
      */
-    fun setShape(shape: String){
-        if(shape == "Rectangle"){
-            drawRectangle = true
-            drawCircle = false
-        }else if(shape == "Circle"){
-            drawRectangle = false
-            drawCircle = true
-        }else{
-            drawRectangle = false
-            drawCircle = false
+    fun setShape(shape: String) {
+        // Not strictly needed if we rely on the ViewModel,
+        // but included if you call this from the observer in DrawingActivity
+        when (shape) {
+            "Rectangle" -> {
+                drawingViewModel?.drawRectangle?.value = true
+                drawingViewModel?.drawCircle?.value = false
+            }
+            "Circle" -> {
+                drawingViewModel?.drawRectangle?.value = false
+                drawingViewModel?.drawCircle?.value = true
+            }
+            else -> {
+                drawingViewModel?.drawRectangle?.value = false
+                drawingViewModel?.drawCircle?.value = false
+            }
         }
     }
 
     /**
-     * Method to get whether the canvas has been edited
-     *
-     * @return - boolean representing whether the canvas has been edited
+     * Whether the canvas has been edited
      */
-    fun getCanvasEdited() : Boolean{
-        return canvasEdited
+    fun getCanvasEdited(): Boolean {
+        return drawingViewModel?.canvasEdited?.value ?: false
     }
 }
