@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.ToggleButton
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.example.drawingapp.databinding.ActivityDrawingBinding
 import com.google.android.material.slider.Slider
@@ -15,236 +16,159 @@ import com.google.android.material.slider.Slider
  * Displays a "Back" button, drawing canvas, and drawing toolbar
  */
 class DrawingActivity : AppCompatActivity() {
-    // Get inflated view binding
-    private val activityDrawingBinding: ActivityDrawingBinding by lazy {
-        ActivityDrawingBinding.inflate(
-            layoutInflater
-        )
+    // View Binding
+    private val binding: ActivityDrawingBinding by lazy {
+        ActivityDrawingBinding.inflate(layoutInflater)
     }
+
+    private val drawingViewModel: DrawingViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(binding.root)
 
-        setContentView(activityDrawingBinding.root)
+        val backButton = binding.backButton
 
-        // Back navigation
-        val backButton = findViewById<Button>(R.id.backButton)
+        // Custom View
+        val canvasView = binding.canvas
 
-        // Canvas
-        val canvas = findViewById<ImageView>(R.id.canvas) as Canvas
+        val redButton = binding.redButton
+        val orangeButton = binding.orangeButton
+        val yellowButton = binding.yellowButton
+        val greenButton = binding.greenButton
+        val tealButton = binding.tealButton
+        val blueButton = binding.blueButton
+        val purpleButton = binding.purpleButton
+        val blackButton = binding.blackButton
 
-        // Color Buttons
-        val redButton = findViewById<Button>(R.id.redButton)
-        val orangeButton = findViewById<Button>(R.id.orangeButton)
-        val yellowButton = findViewById<Button>(R.id.yellowButton)
-        val greenButton = findViewById<Button>(R.id.greenButton)
-        val tealButton = findViewById<Button>(R.id.tealButton)
-        val blueButton = findViewById<Button>(R.id.blueButton)
-        val purpleButton = findViewById<Button>(R.id.purpleButton)
-        val blackButton = findViewById<Button>(R.id.blackButton)
+        val brushSizeSlider = binding.brushSizeSlider
 
-        // Brush Size Slider
-        val brushSizeSlider = findViewById<Slider>(R.id.brushSizeSlider)
+        val eraserToggleButton = binding.eraserToggleButton
 
-        // Eraser Toggle Button
-        val eraserToggleButton = findViewById<ToggleButton>(R.id.eraserToggleButton)
+        val rectangleToggleButton = binding.rectangleToggleButton
+        val circleToggleButton = binding.circleToggleButton
 
-        // Shape Toggle Buttons
-        val rectangleToggleButton = findViewById<ToggleButton>(R.id.rectangleToggleButton)
-        val circleToggleButton = findViewById<ToggleButton>(R.id.circleToggleButton)
+        drawingViewModel.brushColor.observe(this) { color ->
+            canvasView.setBrushColor(color)
+        }
 
-        // Back button listener to prompt the user to save and navigate back to saved drawings
-        backButton.setOnClickListener{
-            if(canvas.getCanvasEdited()){
+        drawingViewModel.brushSize.observe(this) { size ->
+            canvasView.setBrushSize(size)
+        }
+
+        drawingViewModel.eraserOn.observe(this) { isEraserOn ->
+            canvasView.toggleErase(isEraserOn)
+        }
+
+        drawingViewModel.shape.observe(this) { shape ->
+            canvasView.setShape(shape)
+        }
+
+        backButton.setOnClickListener {
+            if (canvasView.getCanvasEdited()) {
                 savePrompt("NEW")
-            }else{
-                // Start MainActivity intent
+            } else {
                 startActivity(Intent(this, MainActivity::class.java))
             }
         }
 
-        // Red button listener to change the brush color
-        redButton.setOnClickListener{
-            canvas.setBrushColor(redButton.shadowColor)
-
-            if(eraserToggleButton.isChecked){
-                eraserToggleButton.isChecked = false
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-            }
+        redButton.setOnClickListener {
+            drawingViewModel.setBrushColor(resources.getColor(R.color.red, null))
+        }
+        orangeButton.setOnClickListener {
+            drawingViewModel.setBrushColor(resources.getColor(R.color.orange, null))
+        }
+        yellowButton.setOnClickListener {
+            drawingViewModel.setBrushColor(resources.getColor(R.color.yellow, null))
+        }
+        greenButton.setOnClickListener {
+            drawingViewModel.setBrushColor(resources.getColor(R.color.green, null))
+        }
+        tealButton.setOnClickListener {
+            drawingViewModel.setBrushColor(resources.getColor(R.color.teal_700, null))
+        }
+        blueButton.setOnClickListener {
+            drawingViewModel.setBrushColor(resources.getColor(R.color.blue, null))
+        }
+        purpleButton.setOnClickListener {
+            drawingViewModel.setBrushColor(resources.getColor(R.color.purple_700, null))
+        }
+        blackButton.setOnClickListener {
+            drawingViewModel.setBrushColor(resources.getColor(R.color.black, null))
         }
 
-        // Orange button listener to change the brush color
-        orangeButton.setOnClickListener{
-            canvas.setBrushColor(orangeButton.shadowColor)
-
-            if(eraserToggleButton.isChecked){
-                eraserToggleButton.isChecked = false
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-            }
+        brushSizeSlider.addOnChangeListener { slider, value, fromUser ->
+            drawingViewModel.setBrushSize(value)
         }
 
-        // Yellow button listener to change the brush color
-        yellowButton.setOnClickListener{
-            canvas.setBrushColor(yellowButton.shadowColor)
+        eraserToggleButton.setOnCheckedChangeListener { _, isChecked ->
+            drawingViewModel.toggleEraser(isChecked)
 
-            if(eraserToggleButton.isChecked){
-                eraserToggleButton.isChecked = false
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-            }
-        }
-
-        // Green button listener to change the brush color
-        greenButton.setOnClickListener{
-            canvas.setBrushColor(greenButton.shadowColor)
-
-            if(eraserToggleButton.isChecked){
-                eraserToggleButton.isChecked = false
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-            }
-        }
-
-        // Teal button listener to change the brush color
-        tealButton.setOnClickListener{
-            canvas.setBrushColor(tealButton.shadowColor)
-
-            if(eraserToggleButton.isChecked){
-                eraserToggleButton.isChecked = false
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-            }
-        }
-
-        // Blue button listener to change the brush color
-        blueButton.setOnClickListener{
-            canvas.setBrushColor(blueButton.shadowColor)
-
-            if(eraserToggleButton.isChecked){
-                eraserToggleButton.isChecked = false
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-            }
-        }
-
-        // Purple button listener to change the brush color
-        purpleButton.setOnClickListener{
-            canvas.setBrushColor(purpleButton.shadowColor)
-
-            if(eraserToggleButton.isChecked){
-                eraserToggleButton.isChecked = false
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-            }
-        }
-
-        // Black button listener to change the brush color
-        blackButton.setOnClickListener{
-            canvas.setBrushColor(blackButton.shadowColor)
-
-            if(eraserToggleButton.isChecked){
-                eraserToggleButton.isChecked = false
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-            }
-        }
-
-        // Brush size slider listener to update the brush size
-        brushSizeSlider.addOnChangeListener{ slider, value, fromUser ->
-            canvas.setBrushSize(value)
-        }
-
-        // Eraser toggle button listener to toggle eraser functionality on or off
-        eraserToggleButton.setOnClickListener{
-            if(!eraserToggleButton.isChecked){
-                eraserToggleButton.setBackgroundResource(R.color.gray)
-                canvas.toggleErase("OFF")
-            }else{
-                eraserToggleButton.setBackgroundResource(R.color.white)
-                canvas.toggleErase("ON")
-
-                if(rectangleToggleButton.isChecked){
+            if (isChecked) {
+                if (rectangleToggleButton.isChecked) {
                     rectangleToggleButton.isChecked = false
-                    rectangleToggleButton.setBackgroundResource(R.color.gray)
-                    canvas.setShape("")
                 }
-                if(circleToggleButton.isChecked){
+                if (circleToggleButton.isChecked) {
                     circleToggleButton.isChecked = false
-                    circleToggleButton.setBackgroundResource(R.color.gray)
-                    canvas.setShape("")
                 }
             }
         }
 
-        // Rectangle toggle button listener to toggle rectangle functionality on or off
-        rectangleToggleButton.setOnClickListener{
-            if(!rectangleToggleButton.isChecked){
-                rectangleToggleButton.setBackgroundResource(R.color.gray)
-                canvas.setShape("")
-            }else{
-                rectangleToggleButton.setBackgroundResource(R.color.white)
-                canvas.setShape("Rectangle")
-
-                if(circleToggleButton.isChecked){
+        rectangleToggleButton.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                drawingViewModel.setShape("Rectangle")
+                if (circleToggleButton.isChecked) {
                     circleToggleButton.isChecked = false
-                    circleToggleButton.setBackgroundResource(R.color.gray)
                 }
-                if(eraserToggleButton.isChecked){
+                if (eraserToggleButton.isChecked) {
                     eraserToggleButton.isChecked = false
-                    eraserToggleButton.setBackgroundResource(R.color.gray)
-                    canvas.toggleErase("OFF")
                 }
+            } else {
+                drawingViewModel.setShape("")
             }
         }
 
-        // Circle toggle button listener to toggle circle functionality on or off
-        circleToggleButton.setOnClickListener{
-            if(!circleToggleButton.isChecked){
-                circleToggleButton.setBackgroundResource(R.color.gray)
-                canvas.setShape("")
-            }else{
-                circleToggleButton.setBackgroundResource(R.color.white)
-                canvas.setShape("Circle")
-
-                if(rectangleToggleButton.isChecked){
+        circleToggleButton.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                drawingViewModel.setShape("Circle")
+                if (rectangleToggleButton.isChecked) {
                     rectangleToggleButton.isChecked = false
-                    rectangleToggleButton.setBackgroundResource(R.color.gray)
                 }
-                if(eraserToggleButton.isChecked){
+                if (eraserToggleButton.isChecked) {
                     eraserToggleButton.isChecked = false
-                    eraserToggleButton.setBackgroundResource(R.color.gray)
-                    canvas.toggleErase("OFF")
                 }
+            } else {
+                drawingViewModel.setShape("")
             }
         }
     }
-    /**
-     * Method to display a save prompt to save new drawing or changes to existing drawing
-     *
-     * @param saveState - state representing whether the drawing already exists
-     */
-    fun savePrompt(saveState: String){
+
+    fun savePrompt(saveState: String) {
         val builder = AlertDialog.Builder(this)
-        if(saveState == "NEW"){
+        if (saveState == "NEW") {
             builder.setTitle("Save Drawing")
                 .setMessage("Do you want to save your new drawing?")
                 .setCancelable(false)
-                .setPositiveButton("Save"){ dialog, id ->
-                    // SAVE DRAWING
+                .setPositiveButton("Save") { dialog, id ->
+                    // TODO: SAVE DRAWING
                 }
-                .setNegativeButton("Don't Save"){ dialog, id ->
-                    // Start MainActivity intent
+                .setNegativeButton("Don't Save") { dialog, id ->
                     startActivity(Intent(this, MainActivity::class.java))
                 }
-                .setNeutralButton("Cancel"){ dialog, id ->
+                .setNeutralButton("Cancel") { dialog, id ->
                     dialog.dismiss()
                 }
-        }else{
+        } else {
             builder.setTitle("Save Changes")
                 .setMessage("Do you want to save your changes to your existing drawing?")
                 .setCancelable(false)
-                .setPositiveButton("Save"){ dialog, id ->
-                    // SAVE CHANGES TO DRAWING
+                .setPositiveButton("Save") { dialog, id ->
+                    // TODO: SAVE CHANGES
                 }
-                .setNegativeButton("Don't Save"){ dialog, id ->
-                    // Start MainActivity intent
+                .setNegativeButton("Don't Save") { dialog, id ->
                     startActivity(Intent(this, MainActivity::class.java))
                 }
-                .setNeutralButton("Cancel"){ dialog, id ->
+                .setNeutralButton("Cancel") { dialog, id ->
                     dialog.dismiss()
                 }
         }
