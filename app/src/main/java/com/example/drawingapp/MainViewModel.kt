@@ -17,7 +17,7 @@ data class DrawingItem(val name: String, val drawing: Bitmap?)
  * Course: CS4530 - Drawing App: Phase 1
  * Date: February 23, 2025
  *
- * ViewModel class to:
+ * MainViewModel class to:
  * - Store number of saved drawings
  * - Store drawing list data (model) that the view can see (view-model)
  * - Add and remove drawings to/from drawing list
@@ -60,6 +60,9 @@ class MainViewModel : ViewModel() {
                 list ->
             if(list.indexOf(drawing) == list.size - 1){
                 numDrawings--
+            }
+            if(list.size == 1){
+                numDrawings = 0
             }
             list.filter { x -> x != drawing }
         }

@@ -7,10 +7,14 @@ import android.view.MotionEvent
 import androidx.appcompat.widget.AppCompatImageView
 
 /**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
  * Custom ImageView class to display saved drawing (if applicable) and handle drawing functionality
  */
 class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageView(context, attrs) {
-
     // Boolean representing if draw square button is toggled
     private var drawRectangle: Boolean = false
 
@@ -70,6 +74,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
+        // X and Y shape dimensions
         val xLength: Float = endX - startX
         val yLength: Float = endY - startY
 
@@ -108,17 +113,20 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
         if (drawRectangle) {
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    // Start coordinates for rectangle
                     startX = event.x
                     startY = event.y
                     preview = true
                     invalidate()
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    // End coordinates for rectangle
                     endX = event.x
                     endY = event.y
                     preview = true
                 }
                 MotionEvent.ACTION_UP -> {
+                    // End coordinates for rectangle
                     endX = event.x
                     endY = event.y
                     preview = false
@@ -128,17 +136,20 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
         } else if (drawCircle) {
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    // Start coordinates for circle
                     startX = event.x
                     startY = event.y
                     preview = true
                     invalidate()
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    // End coordinates for circle
                     endX = event.x
                     endY = event.y
                     preview = true
                 }
                 MotionEvent.ACTION_UP -> {
+                    // End coordinates for circle
                     endX = event.x
                     endY = event.y
                     preview = false
@@ -148,11 +159,14 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
         } else {
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    // New path to draw
                     path = Path()
+                    // Start coordinates for path
                     path.moveTo(event.x, event.y)
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    // End coordinates for path
                     path.lineTo(event.x, event.y)
                 }
             }
@@ -161,10 +175,20 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
         return true
     }
 
+    /**
+     * Method to set the brush color being drawn
+     *
+     * @param color - color to set the brush to
+     */
     fun setBrushColor(color: Int) {
         this.brush.color = color
     }
 
+    /**
+     * Method to toggle the eraser functionality on or off
+     *
+     * @param state - eraser state to switch to
+     */
     fun toggleErase(state: Boolean) {
         if (state) {
             // ON
@@ -176,10 +200,20 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
         }
     }
 
+    /**
+     * Method to set the brush size being drawn
+     *
+     * @param size - size to set the brush to
+     */
     fun setBrushSize(value: Float) {
         brush.strokeWidth = (value * 100) + 10
     }
 
+    /**
+     * Method to set the shape being drawn
+     *
+     * @param shape - shape to draw
+     */
     fun setShape(shape: String) {
         when (shape) {
             "Rectangle" -> {
@@ -197,7 +231,21 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
         }
     }
 
+    /**
+     * Method to get whether the canvas has been edited
+     *
+     * @return - boolean representing whether the canvas has been edited
+     */
     fun getCanvasEdited(): Boolean {
         return canvasEdited
+    }
+
+    /**
+     * Method to get the bitmap
+     *
+     * @return - bitmap representing the drawing
+     */
+    fun getBitMap() : Bitmap?{
+        return bitmap
     }
 }

@@ -5,6 +5,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 
+/**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
+ * DrawingViewModel class to store brush properties
+ */
 class DrawingViewModel : ViewModel() {
 
     private val _brushColor = MutableLiveData<Int>(Color.BLACK)

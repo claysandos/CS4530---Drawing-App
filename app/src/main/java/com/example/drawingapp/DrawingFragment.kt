@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.graphics.drawable.toBitmap
+import androidx.fragment.app.viewModels
 import com.example.drawingapp.databinding.FragmentDrawingBinding
 
 /**
@@ -21,6 +22,9 @@ import com.example.drawingapp.databinding.FragmentDrawingBinding
  * - Handle save functionality
  */
 class DrawingFragment : Fragment(R.layout.fragment_drawing) {
+    // VM to hold brush properties
+    private val drawingViewModel: DrawingViewModel by viewModels()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -154,10 +158,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
         drawingBinding.eraserToggleButton.setOnClickListener{
             if(!drawingBinding.eraserToggleButton.isChecked){
                 drawingBinding.eraserToggleButton.setBackgroundResource(R.color.gray)
-                drawingBinding.canvas.toggleErase("OFF")
+                drawingBinding.canvas.toggleErase(false)
             }else{
                 drawingBinding.eraserToggleButton.setBackgroundResource(R.color.white)
-                drawingBinding.canvas.toggleErase("ON")
+                drawingBinding.canvas.toggleErase(true)
 
                 if(drawingBinding.rectangleToggleButton.isChecked){
                     drawingBinding.rectangleToggleButton.isChecked = false
@@ -188,7 +192,7 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                 if(drawingBinding.eraserToggleButton.isChecked){
                     drawingBinding.eraserToggleButton.isChecked = false
                     drawingBinding.eraserToggleButton.setBackgroundResource(R.color.gray)
-                    drawingBinding.canvas.toggleErase("OFF")
+                    drawingBinding.canvas.toggleErase(false)
                 }
             }
         }
@@ -209,7 +213,7 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                 if(drawingBinding.eraserToggleButton.isChecked){
                     drawingBinding.eraserToggleButton.isChecked = false
                     drawingBinding.eraserToggleButton.setBackgroundResource(R.color.gray)
-                    drawingBinding.canvas.toggleErase("OFF")
+                    drawingBinding.canvas.toggleErase(false)
                 }
             }
         }
