@@ -1,38 +1,76 @@
 package com.example.drawingapp
 
-import android.graphics.drawable.Drawable
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
+import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 
 /**
- * ViewModel to store and manage the list of drawing items.
+ * Data class representing a drawing item
+ */
+data class DrawingItem(val name: String, val drawing: Bitmap?)
+
+/**
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
+ * ViewModel class to:
+ * - Store number of saved drawings
+ * - Store drawing list data (model) that the view can see (view-model)
+ * - Add and remove drawings to/from drawing list
+ * - Get number of saved drawings
  */
 class MainViewModel : ViewModel() {
-    // MutableLiveData for the drawing list
-    private val _drawingList = MutableLiveData<List<DrawingItem>>()
+    // Keeps track of number of saved drawings
+    private var numDrawings: Int = 0
 
-    val drawingList: LiveData<List<DrawingItem>>
-        get() = _drawingList
+    // MODEL - Stores actual drawing list data (mutable)
+    private val actualDrawingList: MutableStateFlow<List<DrawingItem>> =
+        MutableStateFlow(
+            listOf()
+        )
 
-    init {
-        // Initialize with dummy data
-        val list = mutableListOf<DrawingItem>()
+    // VM - Stores read-only drawing list data that view can see (immutable)
+    val observableDrawingList = actualDrawingList as StateFlow<List<DrawingItem>>
 
-        /*
-        for (i in 1..10) {
-            list.add(DrawingItem("Drawing $i", R.drawable.ic_launcher_background))
+    /**
+     * Method to add a drawing to the list
+     *
+     * @param drawingName - name of new drawing
+     * @param drawing - new drawing image
+     */
+    fun addDrawing(drawingName: String, drawing: Bitmap?){
+        actualDrawingList.update {
+            list -> list + DrawingItem(drawingName, drawing)
         }
-
-         */
-        _drawingList.value = list
+        numDrawings++
     }
 
-    fun addDrawing(drawingName: String, drawing: Drawable){
-        val list = mutableListOf<DrawingItem>()
+    /**
+     * Function to delete a saved drawing
+     *
+     * @param drawing - saved drawing to delete
+     */
+    fun removeDrawing(drawing: DrawingItem){
+        actualDrawingList.update {
+            // Create new list without the contact
+                list ->
+            if(list.indexOf(drawing) == list.size - 1){
+                numDrawings--
+            }
+            list.filter { x -> x != drawing }
+        }
+   }
 
-        list.add(DrawingItem(drawingName, drawing))
-
-        _drawingList.value = list
+    /**
+     * Method to return the number of saved drawings
+     *
+     * @return the number of saved drawings
+     */
+    fun getNumDrawings() : Int{
+        return numDrawings
     }
 }

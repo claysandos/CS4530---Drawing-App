@@ -1,45 +1,57 @@
 package com.example.drawingapp
 
-import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.Fragment
+import com.example.drawingapp.databinding.ActivityMainBinding
 
 /**
- * MainActivity of the drawing app.
- * Displays 2 rows of pictures with thumbnails and button to edit, remove, or share them.
+ * Author: Clay Sandos, Noah Senesac, Kim
+ * UIDs: u1461344,
+ * Course: CS4530 - Drawing App: Phase 1
+ * Date: February 23, 2025
+ *
+ * MainActivity of the drawing app to:
+ * - Display animated splash screen on first load
+ * - Navigate to SplashFragment on first load
+ * - Hold the VM to store all saved drawing data for the DrawingListFragment recycler view
+ * - Navigate between fragments and set the current fragment title
  */
 class MainActivity : AppCompatActivity() {
+    private val activityMainBinding: ActivityMainBinding by lazy {
+        ActivityMainBinding.inflate(
+            layoutInflater
+        )
+    }
+
     // Obtain ViewModel instance
-    private val viewModel: MainViewModel by viewModels()
+    val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+
         super.onCreate(savedInstanceState)
+
+        // Navigate to SplashFragment initially
+        navigateFragment(SplashFragment(), "Picasso App")
+
         // Set the content view to the main screen layout
-        setContentView(R.layout.activity_main)
+        setContentView(activityMainBinding.root)
+    }
 
-        // Setup the "New" button
-        val newButton = findViewById<Button>(R.id.newButton)
-
-        newButton.setOnClickListener {
-            // Start DrawingActivity intent
-            startActivity(Intent(this, DrawingActivity::class.java))
+    /**
+     * Method to set current fragment and update current fragment title text
+     *
+     * @param fragment - fragment to navigate to
+     * @param fragmentName - fragment title to set
+     */
+    fun navigateFragment(fragment: Fragment, fragmentName: String) {
+        supportFragmentManager.beginTransaction().apply {
+            replace(R.id.fragmentFrame, fragment)
+            commit()
         }
-
-        // Setup RecyclerView for displaying drawing previews in 2 columns
-        val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
-        recyclerView.layoutManager = GridLayoutManager(this, 2)
-
-        // Observe the drawing list from the ViewModel
-        viewModel.drawingList.observe(this) { list ->
-            recyclerView.adapter = DrawingAdapter(list) { drawingItem ->
-                // Handle options button click (for Delete/Share functionality)
-                Toast.makeText(this, "Options clicked for ${drawingItem.name}", Toast.LENGTH_SHORT).show()
-            }
-        }
+        activityMainBinding.fragmentTitle.text = fragmentName
     }
 }
