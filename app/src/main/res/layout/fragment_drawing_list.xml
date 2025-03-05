@@ -13,10 +13,12 @@
         android:id="@+id/newButton"
         android:layout_width="121dp"
         android:layout_height="wrap_content"
+        android:backgroundTint="#B70202"
         android:text="New"
         app:layout_constraintBottom_toTopOf="@+id/recyclerView"
         app:layout_constraintStart_toStartOf="@+id/recyclerView"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:rippleColor="#FFFFFF" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"

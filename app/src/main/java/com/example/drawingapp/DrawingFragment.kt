@@ -1,14 +1,23 @@
 package com.example.drawingapp
 
 import android.app.AlertDialog
+import android.graphics.Bitmap
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.drawingapp.databinding.FragmentDrawingBinding
+import kotlinx.coroutines.launch
 
 /**
  * Author: Clay Sandos, Noah Senesac, Kim
@@ -35,34 +44,53 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
         // Get inflated fragment view binding
         val drawingBinding = FragmentDrawingBinding.inflate(inflater, container, false)
 
-        // Back button listener to prompt the user to save and navigate back to saved drawings
-        drawingBinding.backButton.setOnClickListener{
-            if(drawingBinding.canvas.getCanvasEdited()){
-                //savePrompt("NEW", drawingBinding, mainActivity)
-
-                val builder = AlertDialog.Builder(context)
-                builder.setTitle("Save Drawing")
-                    .setMessage("Do you want to save your new drawing?")
-                    .setCancelable(false)
-                    .setPositiveButton("Save"){ dialog, id ->
-                        val drawingTitle = drawingBinding.drawingTitle.text.toString()
-                        if(drawingTitle == ""){
-                            mainActivity?.viewModel?.addDrawing("Drawing ${mainActivity.viewModel.getNumDrawings() + 1}", drawingBinding.canvas.getBitMap())
-                        }else{
-                            mainActivity?.viewModel?.addDrawing(drawingTitle, drawingBinding.canvas.getBitMap())
+        if(drawingBinding.canvas.getCanvasSaved() == null){
+            // Coroutine to update currently clicked drawing
+            viewLifecycleOwner.lifecycleScope.launch {
+                // Repeat on lifecycle started
+                viewLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    // Use currently clicked drawing flow
+                    mainActivity?.viewModel?.observableClickedDrawing?.collect {
+                        if(it.name != "Default"){
+                            var savedDrawingToEdit: Bitmap? = Bitmap.createBitmap(it.drawing!!)
+                            drawingBinding.canvas.setBitMap(savedDrawingToEdit!!, it.name)
+                            drawingBinding.drawingTitle.setText(it.name)
+                            mainActivity.viewModel.updateClickedDrawing(DrawingItem("Default", Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888)))
                         }
-                        // Navigate to DrawingListFragment
-                        mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
                     }
-                    .setNegativeButton("Don't Save"){ dialog, id ->
-                        // Navigate to DrawingListFragment
-                        mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
-                    }
-                    .setNeutralButton("Cancel"){ dialog, id ->
-                        dialog.dismiss()
-                    }
-                val alert = builder.create()
-                alert.show()
+                }
+            }
+        }
+
+        // Back button listener to navigate back to saved drawings
+        drawingBinding.backButton.setOnClickListener{
+            // Navigate to DrawingListFragment
+            mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
+        }
+
+        // Save button listener to prompt the user to save and navigate back to saved drawings
+        drawingBinding.saveButton.setOnClickListener{
+            // Get the current drawing title
+            val drawingTitle = drawingBinding.drawingTitle.text.toString()
+
+            // Drawing must have a title to save
+            if(drawingTitle == ""){
+                Toast.makeText(context, "Enter a title to save your drawing.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // Save drawing title changes to saved drawing
+            if(drawingTitle != drawingBinding.canvas.getCanvasSaved()){
+                drawingBinding.canvas.setCanvasEdited(true)
+            }
+
+            // If canvas was edited, prompt user to save
+            if(drawingBinding.canvas.getCanvasEdited()){
+                if(drawingBinding.canvas.getCanvasSaved() == null){
+                    savePrompt("NEW", drawingBinding)
+                }else{
+                    savePrompt("CHANGED", drawingBinding)
+                }
             }else{
                 // Navigate to DrawingListFragment
                 mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
@@ -217,6 +245,7 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                 }
             }
         }
+
         // Inflate the layout for this fragment
         return drawingBinding.root
     }
@@ -226,18 +255,19 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
      *
      * @param saveState - state representing whether the drawing already exists
      */
-    fun savePrompt(saveState: String, drawingBinding: FragmentDrawingBinding, mainActivity: MainActivity?){
+    fun savePrompt(saveState: String, drawingBinding: FragmentDrawingBinding){
+        // Access to MainActivity navigation function
+        val mainActivity = activity as? MainActivity
+        // Get the current drawing title
+        val drawingTitle = drawingBinding.drawingTitle.text.toString()
+
         val builder = AlertDialog.Builder(context)
         if(saveState == "NEW"){
             builder.setTitle("Save Drawing")
                 .setMessage("Do you want to save your new drawing?")
                 .setCancelable(false)
                 .setPositiveButton("Save"){ dialog, id ->
-                    mainActivity?.viewModel?.addDrawing("TEST", drawingBinding.canvas.drawable.toBitmap(20, 20))
-                    // Navigate to DrawingListFragment
-                    mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
-                }
-                .setNegativeButton("Don't Save"){ dialog, id ->
+                    mainActivity?.viewModel?.addDrawing(drawingTitle, drawingBinding.canvas.getBitMap())
                     // Navigate to DrawingListFragment
                     mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
                 }
@@ -246,12 +276,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                 }
         }else{
             builder.setTitle("Save Changes")
-                .setMessage("Do you want to save your changes to your existing drawing?")
+                .setMessage("Do you want to save these changes to your existing drawing?")
                 .setCancelable(false)
                 .setPositiveButton("Save"){ dialog, id ->
-                    // SAVE CHANGES TO DRAWING
-                }
-                .setNegativeButton("Don't Save"){ dialog, id ->
+                    mainActivity?.viewModel?.replaceDrawing(drawingBinding.canvas.getCanvasSaved()!!, DrawingItem(drawingTitle, drawingBinding.canvas.getBitMap()))
                     // Navigate to DrawingListFragment
                     mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
                 }

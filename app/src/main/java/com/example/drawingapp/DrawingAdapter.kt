@@ -17,7 +17,8 @@ import com.example.drawingapp.databinding.ItemDrawingBinding
  */
 class DrawingAdapter(
     private var drawings: List<DrawingItem>,
-    private val onDeleteDrawing: (drawingItem: DrawingItem) -> Unit
+    private val onDeleteDrawing: (drawingItem: DrawingItem) -> Unit,
+    private val onDrawingClick: (drawingItem: DrawingItem) -> Unit
 ) : RecyclerView.Adapter<DrawingAdapter.ViewHolder>() {
     /**
      * Function to update the drawings list
@@ -45,6 +46,9 @@ class DrawingAdapter(
 
         holder.drawingItemBinding.previewImage.setImageBitmap(drawingItem.drawing)
         holder.drawingItemBinding.nameText.text = drawingItem.name
+        holder.drawingItemBinding.previewImage.setOnClickListener{
+            onDrawingClick(drawingItem)
+        }
         holder.drawingItemBinding.deleteButton.setOnClickListener {
             // Delete the saved drawing on delete button click
             onDeleteDrawing(drawingItem)

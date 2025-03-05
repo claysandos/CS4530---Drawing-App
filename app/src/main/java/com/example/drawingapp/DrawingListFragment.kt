@@ -39,10 +39,18 @@ class DrawingListFragment : Fragment(R.layout.fragment_drawing_list) {
         val drawingListRecycler = drawingListBinding.recyclerView
 
         // Get DrawingListAdapter with callback function to remove a saved drawing
-        val drawingListAdapter = DrawingAdapter(listOf()) {
+        val drawingListAdapter = DrawingAdapter(listOf(), {
             // Delete saved drawing
             mainActivity?.viewModel?.removeDrawing(it)
-        }
+        }, {
+            mainActivity?.viewModel?.updateClickedDrawing(
+                DrawingItem(
+                    it.name,
+                    it.drawing
+                )
+            )
+            mainActivity?.navigateFragment(DrawingFragment(), "Draw")
+        })
 
         // Setup RecyclerView for displaying drawing previews in 2 columns
         drawingListRecycler.layoutManager = GridLayoutManager(context, 2)

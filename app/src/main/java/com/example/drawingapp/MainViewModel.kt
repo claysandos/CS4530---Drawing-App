@@ -1,9 +1,12 @@
 package com.example.drawingapp
 
 import android.graphics.Bitmap
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.drawable.toDrawable
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.update
 
 /**
@@ -33,8 +36,17 @@ class MainViewModel : ViewModel() {
             listOf()
         )
 
+    // MODEL - Stores clicked drawing data (mutable)
+    private val actualClickedDrawing: MutableStateFlow<DrawingItem> =
+        MutableStateFlow(
+            DrawingItem("Default", Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888))
+        )
+
     // VM - Stores read-only drawing list data that view can see (immutable)
     val observableDrawingList = actualDrawingList as StateFlow<List<DrawingItem>>
+
+    // VM - Stores read-only clicked drawing data that view can see (immutable)
+    val observableClickedDrawing = actualClickedDrawing as StateFlow<DrawingItem>
 
     /**
      * Method to add a drawing to the list
@@ -67,6 +79,28 @@ class MainViewModel : ViewModel() {
             list.filter { x -> x != drawing }
         }
    }
+
+    /**
+     * Function to replace a saved drawing with its changed version
+     *
+     * @param drawing - changed drawing to replaced saved drawing with
+     */
+    fun replaceDrawing(originalName: String, drawing: DrawingItem){
+        actualDrawingList.update {
+            // Create new list without the contact
+                list -> list.filter{ x -> x.name != originalName } + drawing
+        }
+    }
+
+    /**
+     * Function to update currently clicked drawing
+     * @param clickedDrawing - saved drawing that was clicked on to edit
+     */
+    fun updateClickedDrawing(clickedDrawing: DrawingItem){
+        actualClickedDrawing.update{
+            clickedDrawing
+        }
+    }
 
     /**
      * Method to return the number of saved drawings

@@ -54,6 +54,9 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
     // Boolean representing whether the canvas has been edited
     private var canvasEdited: Boolean = false
 
+    // String representing the title of the saved drawing (if previously saved)
+    private var drawingSavedTitle: String? = null
+
     init {
         brush.color = Color.BLACK
         brush.strokeWidth = 10f
@@ -67,6 +70,8 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
 
         if (bitmap == null) {
             bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            customCanvas = Canvas(bitmap!!)
+        }else{
             customCanvas = Canvas(bitmap!!)
         }
     }
@@ -241,11 +246,41 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
     }
 
     /**
-     * Method to get the bitmap
+     * Method to set whether the canvas has been edited
+     *
+     * @param edited - boolean representing whether the canvas has been edited or not
+     */
+    fun setCanvasEdited(edited: Boolean){
+        canvasEdited = edited
+    }
+
+    /**
+     * Method to get the title of the saved drawing (if previously saved)
+     *
+     * @return - string representing title of saved drawing (if previously saved)
+     */
+    fun getCanvasSaved(): String? {
+        return drawingSavedTitle
+    }
+
+    /**
+     * Method to get the bitmap being edited
      *
      * @return - bitmap representing the drawing
      */
     fun getBitMap() : Bitmap?{
         return bitmap
+    }
+
+    /**
+     * Method to set the bitmap and title of saved drawing being edited
+     *
+     * @param savedDrawing - bitmap of saved drawing to set canvas to
+     * @param savedDrawingTitle - title of saved drawing
+     */
+    fun setBitMap(savedDrawing: Bitmap, savedDrawingTitle: String){
+        bitmap = savedDrawing
+        canvasEdited = false
+        drawingSavedTitle = savedDrawingTitle
     }
 }
