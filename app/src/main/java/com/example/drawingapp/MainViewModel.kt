@@ -1,14 +1,13 @@
 package com.example.drawingapp
 
+import android.app.Application
 import android.graphics.Bitmap
-import androidx.core.graphics.drawable.toBitmap
-import androidx.core.graphics.drawable.toDrawable
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.update
-
+import kotlinx.coroutines.launch
 /**
  * Data class representing a drawing item
  */
@@ -26,7 +25,18 @@ data class DrawingItem(val name: String, val drawing: Bitmap?)
  * - Add and remove drawings to/from drawing list
  * - Get number of saved drawings
  */
-class MainViewModel : ViewModel() {
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository: DrawingRepository
+    init {
+        val dao = DrawingDatabase.getDatabase(application).drawingDao()
+        repository = DrawingRepository(dao, application)
+        viewModelScope.launch {
+            val savedDrawings = repository.getAllDrawings()
+            actualDrawingList.value = savedDrawings
+            numDrawings = savedDrawings.size
+        }
+    }
+
     // Keeps track of number of saved drawings
     private var numDrawings: Int = 0
 
@@ -55,10 +65,12 @@ class MainViewModel : ViewModel() {
      * @param drawing - new drawing image
      */
     fun addDrawing(drawingName: String, drawing: Bitmap?){
-        actualDrawingList.update {
-            list -> list + DrawingItem(drawingName, drawing)
+        viewModelScope.launch {
+            val newDrawing = DrawingItem(drawingName, drawing)
+            repository.insertDrawing(newDrawing)
+            actualDrawingList.update { list -> list + newDrawing }
+            numDrawings++
         }
-        numDrawings++
     }
 
     /**
@@ -67,16 +79,10 @@ class MainViewModel : ViewModel() {
      * @param drawing - saved drawing to delete
      */
     fun removeDrawing(drawing: DrawingItem){
-        actualDrawingList.update {
-            // Create new list without the contact
-                list ->
-            if(list.indexOf(drawing) == list.size - 1){
-                numDrawings--
-            }
-            if(list.size == 1){
-                numDrawings = 0
-            }
-            list.filter { x -> x != drawing }
+        viewModelScope.launch {
+            repository.deleteDrawing(drawing)
+            actualDrawingList.update { list -> list.filter { it.name != drawing.name } }
+            numDrawings = actualDrawingList.value.size
         }
    }
 
@@ -86,9 +92,15 @@ class MainViewModel : ViewModel() {
      * @param drawing - changed drawing to replaced saved drawing with
      */
     fun replaceDrawing(originalName: String, drawing: DrawingItem){
-        actualDrawingList.update {
-            // Create new list without the contact
-                list -> list.filter{ x -> x.name != originalName } + drawing
+        viewModelScope.launch {
+            val existing = actualDrawingList.value.find { it.name == originalName }
+            if(existing != null) {
+                repository.deleteDrawing(existing)
+            }
+            repository.insertDrawing(drawing)
+            actualDrawingList.update { list ->
+                list.filter { it.name != originalName } + drawing
+            }
         }
     }
 
