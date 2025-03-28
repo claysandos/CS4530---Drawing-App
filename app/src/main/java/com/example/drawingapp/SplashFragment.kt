@@ -5,11 +5,12 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.navigation.fragment.findNavController
 import com.example.drawingapp.databinding.FragmentSplashBinding
 
 /**
  * Author: Clay Sandos, Noah Senesac, Kim
- * UIDs: u1461344,
+ * UIDs: u1461344, u1497967,
  * Course: CS4530 - Drawing App: Phase 1
  * Date: February 23, 2025
  *
@@ -32,13 +33,13 @@ class SplashFragment : Fragment(R.layout.fragment_splash) {
         // BrowseDrawings button listener to navigate to DrawingListFragment()
         splashBinding.browseDrawing.setOnClickListener {
             // Navigate to DrawingListFragment
-            mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
+            findNavController().navigate(R.id.action_splashFragment_to_drawingListFragment)
         }
 
         // NewDrawing button listener to navigate to DrawingFragment()
         splashBinding.newDrawing.setOnClickListener {
             // Navigate to DrawingFragment
-            mainActivity?.navigateFragment(DrawingFragment(), "Draw")
+            findNavController().navigate(R.id.action_splashFragment_to_drawingFragment)
         }
 
         // Inflate the layout for this fragment

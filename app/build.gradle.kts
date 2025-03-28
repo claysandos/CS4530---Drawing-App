@@ -48,8 +48,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
-    implementation("androidx.navigation:navigation-fragment-ktx:2.6.0")
-    implementation("androidx.navigation:navigation-ui-ktx:2.6.0")
     implementation("androidx.fragment:fragment-ktx:1.6.0")
     implementation("com.google.android.material:material:1.6.1")
     implementation(libs.androidx.gridlayout)
@@ -58,6 +56,11 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     implementation("androidx.core:core-splashscreen:1.0.1")
     testImplementation("androidx.arch.core:core-testing:2.2.0")
+
+    // Nav Graph
+    implementation("androidx.navigation:navigation-fragment-ktx:2.6.0")
+    implementation("androidx.navigation:navigation-ui-ktx:2.6.0")
+
     // Espresso Testing dependencies
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")

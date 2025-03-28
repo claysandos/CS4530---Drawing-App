@@ -4,12 +4,13 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupActionBarWithNavController
 import com.example.drawingapp.databinding.ActivityMainBinding
 
 /**
  * Author: Clay Sandos, Noah Senesac, Kim
- * UIDs: u1461344,
+ * UIDs: u1461344, u1497967,
  * Course: CS4530 - Drawing App: Phase 1
  * Date: February 23, 2025
  *
@@ -21,9 +22,7 @@ import com.example.drawingapp.databinding.ActivityMainBinding
  */
 class MainActivity : AppCompatActivity() {
     private val activityMainBinding: ActivityMainBinding by lazy {
-        ActivityMainBinding.inflate(
-            layoutInflater
-        )
+        ActivityMainBinding.inflate(layoutInflater)
     }
 
     // Obtain ViewModel instance
@@ -31,27 +30,25 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
-
         super.onCreate(savedInstanceState)
-
-        // Navigate to SplashFragment initially
-        navigateFragment(SplashFragment(), "Picasso App")
-
-        // Set the content view to the main screen layout
         setContentView(activityMainBinding.root)
+
+        // Set up nav logic
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+
+        // update fragment title based on destination
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            activityMainBinding.fragmentTitle.text = destination.label
+        }
     }
 
-    /**
-     * Method to set current fragment and update current fragment title text
-     *
-     * @param fragment - fragment to navigate to
-     * @param fragmentName - fragment title to set
-     */
-    fun navigateFragment(fragment: Fragment, fragmentName: String) {
-        supportFragmentManager.beginTransaction().apply {
-            replace(R.id.fragmentFrame, fragment)
-            commit()
-        }
-        activityMainBinding.fragmentTitle.text = fragmentName
+    // Handle Up button behavior
+    override fun onSupportNavigateUp(): Boolean {
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+        return navController.navigateUp() || super.onSupportNavigateUp()
     }
 }

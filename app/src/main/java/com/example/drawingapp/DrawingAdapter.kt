@@ -7,7 +7,7 @@ import com.example.drawingapp.databinding.ItemDrawingBinding
 
 /**
  * Author: Clay Sandos, Noah Senesac, Kim
- * UIDs: u1461344,
+ * UIDs: u1461344, u1497967,
  * Course: CS4530 - Drawing App: Phase 1
  * Date: February 23, 2025
  *

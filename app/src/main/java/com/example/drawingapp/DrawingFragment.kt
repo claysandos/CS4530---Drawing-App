@@ -18,10 +18,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.drawingapp.databinding.FragmentDrawingBinding
 import kotlinx.coroutines.launch
+import androidx.navigation.fragment.findNavController
+
 
 /**
  * Author: Clay Sandos, Noah Senesac, Kim
- * UIDs: u1461344,
+ * UIDs: u1461344, u1497967,
  * Course: CS4530 - Drawing App: Phase 1
  * Date: February 23, 2025
  *
@@ -65,7 +67,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
         // Back button listener to navigate back to saved drawings
         drawingBinding.backButton.setOnClickListener{
             // Navigate to DrawingListFragment
-            mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
+            findNavController().navigate(R.id.action_drawingFragment_to_drawingListFragment)
+
+            // old nav logic
+            // mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
         }
 
         // Save button listener to prompt the user to save and navigate back to saved drawings
@@ -93,7 +98,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                 }
             }else{
                 // Navigate to DrawingListFragment
-                mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
+                findNavController().navigate(R.id.action_drawingFragment_to_drawingListFragment)
+
+                // old nav logic
+                // mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
             }
         }
 
@@ -269,7 +277,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                 .setPositiveButton("Save"){ dialog, id ->
                     mainActivity?.viewModel?.addDrawing(drawingTitle, drawingBinding.canvas.getBitMap())
                     // Navigate to DrawingListFragment
-                    mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
+                    findNavController().navigate(R.id.action_drawingFragment_to_drawingListFragment)
+
+                    // old nav logic
+                    // mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
                 }
                 .setNeutralButton("Cancel"){ dialog, id ->
                     dialog.dismiss()
@@ -281,7 +292,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                 .setPositiveButton("Save"){ dialog, id ->
                     mainActivity?.viewModel?.replaceDrawing(drawingBinding.canvas.getCanvasSaved()!!, DrawingItem(drawingTitle, drawingBinding.canvas.getBitMap()))
                     // Navigate to DrawingListFragment
-                    mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
+                    findNavController().navigate(R.id.action_drawingFragment_to_drawingListFragment)
+
+                    // old nav logic
+                    //mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
                 }
                 .setNeutralButton("Cancel"){ dialog, id ->
                     dialog.dismiss()

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/splashFragment">
+
+    <fragment
+        android:id="@+id/splashFragment"
+        android:name="com.example.drawingapp.SplashFragment"
+        android:label="SplashFragment" >
+        <action
+            android:id="@+id/action_splashFragment_to_drawingListFragment"
+            app:destination="@id/drawingListFragment" />
+        <action
+            android:id="@+id/action_splashFragment_to_drawingFragment"
+            app:destination="@id/drawingFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/drawingListFragment"
+        android:name="com.example.drawingapp.DrawingListFragment"
+        android:label="List" >
+        <action
+            android:id="@+id/action_drawingListFragment_to_drawingFragment"
+            app:destination="@id/drawingFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/drawingFragment"
+        android:name="com.example.drawingapp.DrawingFragment"
+        android:label="Drawing" >
+        <action
+            android:id="@+id/action_drawingFragment_to_drawingListFragment"
+            app:destination="@id/drawingListFragment" />
+    </fragment>
+
+</navigation>
