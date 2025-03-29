@@ -3,6 +3,14 @@ package com.example.drawingapp
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+/**
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: March 28, 2025
+ *
+ * DrawingEntity class representing a DrawingItem in the database
+ */
 @Entity(tableName = "drawings")
 data class DrawingEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,

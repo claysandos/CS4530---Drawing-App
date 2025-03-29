@@ -6,6 +6,18 @@ import android.graphics.BitmapFactory
 import java.io.File
 import java.io.FileOutputStream
 
+/**
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: March 28, 2025
+ *
+ * Repository class to:
+ * - Get all drawings from the DAO for Views to see
+ * - Add drawings to the database using the DAO
+ * - Delete drawings from the database using the DAO
+ * - Save/load bitmaps to files
+ */
 class DrawingRepository(private val drawingDao: DrawingDao, private val context: Context) {
 
     suspend fun getAllDrawings(): List<DrawingItem> {
@@ -27,7 +39,7 @@ class DrawingRepository(private val drawingDao: DrawingDao, private val context:
         val entity = allEntities.find { it.name == drawingItem.name }
         entity?.let {
             val file = File(it.filePath)
-            if(file.exists()){
+            if (file.exists()) {
                 file.delete()
             }
             drawingDao.deleteDrawing(it)

@@ -7,14 +7,15 @@ import android.view.MotionEvent
 import androidx.appcompat.widget.AppCompatImageView
 
 /**
- * Author: Clay Sandos, Noah Senesac, Kim
- * UIDs: u1461344, u1497967,
- * Course: CS4530 - Drawing App: Phase 1
- * Date: February 23, 2025
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: March 28, 2025
  *
  * Custom ImageView class to display saved drawing (if applicable) and handle drawing functionality
  */
-class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageView(context, attrs) {
+class DrawingCanvasView(context: Context, attrs: AttributeSet) :
+    AppCompatImageView(context, attrs) {
     // Boolean representing if draw square button is toggled
     private var drawRectangle: Boolean = false
 
@@ -71,7 +72,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
         if (bitmap == null) {
             bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             customCanvas = Canvas(bitmap!!)
-        }else{
+        } else {
             customCanvas = Canvas(bitmap!!)
         }
     }
@@ -124,12 +125,14 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
                     preview = true
                     invalidate()
                 }
+
                 MotionEvent.ACTION_MOVE -> {
                     // End coordinates for rectangle
                     endX = event.x
                     endY = event.y
                     preview = true
                 }
+
                 MotionEvent.ACTION_UP -> {
                     // End coordinates for rectangle
                     endX = event.x
@@ -147,12 +150,14 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
                     preview = true
                     invalidate()
                 }
+
                 MotionEvent.ACTION_MOVE -> {
                     // End coordinates for circle
                     endX = event.x
                     endY = event.y
                     preview = true
                 }
+
                 MotionEvent.ACTION_UP -> {
                     // End coordinates for circle
                     endX = event.x
@@ -170,6 +175,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
                     path.moveTo(event.x, event.y)
                     return true
                 }
+
                 MotionEvent.ACTION_MOVE -> {
                     // End coordinates for path
                     path.lineTo(event.x, event.y)
@@ -225,10 +231,12 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
                 drawRectangle = true
                 drawCircle = false
             }
+
             "Circle" -> {
                 drawRectangle = false
                 drawCircle = true
             }
+
             else -> {
                 drawRectangle = false
                 drawCircle = false
@@ -250,7 +258,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
      *
      * @param edited - boolean representing whether the canvas has been edited or not
      */
-    fun setCanvasEdited(edited: Boolean){
+    fun setCanvasEdited(edited: Boolean) {
         canvasEdited = edited
     }
 
@@ -268,7 +276,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
      *
      * @return - bitmap representing the drawing
      */
-    fun getBitMap() : Bitmap?{
+    fun getBitMap(): Bitmap? {
         return bitmap
     }
 
@@ -278,7 +286,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) : AppCompatImageV
      * @param savedDrawing - bitmap of saved drawing to set canvas to
      * @param savedDrawingTitle - title of saved drawing
      */
-    fun setBitMap(savedDrawing: Bitmap, savedDrawingTitle: String){
+    fun setBitMap(savedDrawing: Bitmap, savedDrawingTitle: String) {
         bitmap = savedDrawing
         canvasEdited = false
         drawingSavedTitle = savedDrawingTitle

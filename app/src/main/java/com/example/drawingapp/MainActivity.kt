@@ -5,19 +5,31 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.setupActionBarWithNavController
 import com.example.drawingapp.databinding.ActivityMainBinding
 
 /**
- * Author: Clay Sandos, Noah Senesac, Kim
- * UIDs: u1461344, u1497967,
- * Course: CS4530 - Drawing App: Phase 1
- * Date: February 23, 2025
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: March 28, 2025
+ *
+ * MainViewModel class to:
+ * - Store number of saved drawings
+ * - Get drawings list data (model) that the view can see (view-model) from database
+ * - Add, remove, and replace drawings to/from drawings list
+ * - Update currently clicked drawing to edit from drawings list
+ */
+
+/**
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: March 28, 2025
  *
  * MainActivity of the drawing app to:
  * - Display animated splash screen on first load
  * - Navigate to SplashFragment on first load
- * - Hold the VM to store all saved drawing data for the DrawingListFragment recycler view
+ * - Hold the VM to access all saved drawings data for the DrawingListFragment composable list
  * - Navigate between fragments and set the current fragment title
  */
 class MainActivity : AppCompatActivity() {

@@ -6,10 +6,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.drawingapp.databinding.ItemDrawingBinding
 
 /**
- * Author: Clay Sandos, Noah Senesac, Kim
- * UIDs: u1461344, u1497967,
- * Course: CS4530 - Drawing App: Phase 1
- * Date: February 23, 2025
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: March 28, 2025
  *
  * RecyclerView DrawingAdapter class to:
  * - Adapt drawing items to recycler view
@@ -29,7 +29,8 @@ class DrawingAdapter(
         notifyDataSetChanged()
     }
 
-    inner class ViewHolder(val drawingItemBinding: ItemDrawingBinding) : RecyclerView.ViewHolder(drawingItemBinding.root)
+    inner class ViewHolder(val drawingItemBinding: ItemDrawingBinding) :
+        RecyclerView.ViewHolder(drawingItemBinding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         return ViewHolder(
@@ -46,7 +47,7 @@ class DrawingAdapter(
 
         holder.drawingItemBinding.previewImage.setImageBitmap(drawingItem.drawing)
         holder.drawingItemBinding.nameText.text = drawingItem.name
-        holder.drawingItemBinding.previewImage.setOnClickListener{
+        holder.drawingItemBinding.previewImage.setOnClickListener {
             onDrawingClick(drawingItem)
         }
         holder.drawingItemBinding.deleteButton.setOnClickListener {

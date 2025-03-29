@@ -36,6 +36,10 @@ android {
     }
     buildFeatures{
         viewBinding = true
+        compose = true
+    }
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.14"
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -51,11 +55,18 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.6.0")
     implementation("com.google.android.material:material:1.6.1")
     implementation(libs.androidx.gridlayout)
+    implementation(libs.androidx.ui.android)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     implementation("androidx.core:core-splashscreen:1.0.1")
     testImplementation("androidx.arch.core:core-testing:2.2.0")
+
+    // Compose
+    implementation(platform("androidx.compose:compose-bom:2023.01.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material:material")
+    debugImplementation("androidx.compose.ui:ui-tooling")
 
     // Nav Graph
     implementation("androidx.navigation:navigation-fragment-ktx:2.6.0")
