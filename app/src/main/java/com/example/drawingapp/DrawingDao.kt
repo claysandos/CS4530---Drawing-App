@@ -6,10 +6,10 @@ import androidx.room.Insert
 import androidx.room.Query
 
 /**
- * Author: Clay Sandos
- * uID: u1461344
- * Course: CS4530 - Assignment 3: Fun Facts
- * Date: March 15, 2025
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: March 28, 2025
  *
  * DrawingDAO class to:
  * - Declare the DAO and its methods to interact with the database
