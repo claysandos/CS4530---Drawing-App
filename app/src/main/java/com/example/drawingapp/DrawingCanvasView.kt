@@ -287,7 +287,9 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
      * @param savedDrawingTitle - title of saved drawing
      */
     fun setBitMap(savedDrawing: Bitmap, savedDrawingTitle: String) {
-        bitmap = savedDrawing
+        if(bitmap != null) {
+            bitmap = savedDrawing
+        }
         canvasEdited = false
         drawingSavedTitle = savedDrawingTitle
     }

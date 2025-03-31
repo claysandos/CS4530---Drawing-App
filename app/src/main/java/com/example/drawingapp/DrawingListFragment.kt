@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -102,22 +103,25 @@ class DrawingListFragment : Fragment(R.layout.fragment_drawing_list) {
                             ),
                             shape = CircleShape,
                             modifier = Modifier
+                                .testTag("NewComposeButton")
                                 .padding(top = 3.dp)
                                 .size(88.dp, 42.dp) // Set the size for the circular button
                                 .indication(interactionSource, rememberRipple(color = Color.White)),
                             interactionSource = interactionSource // Set custom ripple color
+
                         ) {
                             Text("New")
                         }
                     }
 
                     // Get all facts from the database through the VM
-                    var allDrawings = mainActivity?.viewModel?.observableDrawingList?.collectAsState()?.value?.toMutableStateList()
+                    val allDrawings = mainActivity?.viewModel?.observableDrawingList?.collectAsState()?.value?.toMutableStateList()
 
                     // Drawings List
                     if (!allDrawings?.isEmpty()!!) {
                         LazyColumn(
                             verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier
+                                .testTag("ComposeList")
                                 .align(Alignment.CenterHorizontally),
                         ) {
                             itemsIndexed(items = allDrawings, key = { _, item -> item.hashCode() }) { index, drawingItem ->
@@ -189,7 +193,7 @@ class DrawingListFragment : Fragment(R.layout.fragment_drawing_list) {
 @Composable
 fun DrawingItemRow(drawingItem: DrawingItem, modifier: Modifier = Modifier,
                    onDeleteClick: (DrawingItem) -> Unit, onEditClick: (DrawingItem) -> Unit) {
-
+    //var testTagName = ""
     //Text(text = "Name: ${drawingItem.name}", modifier = modifier)
     // Use AndroidView to inflate the XML layout
     AndroidView(
@@ -223,5 +227,6 @@ fun DrawingItemRow(drawingItem: DrawingItem, modifier: Modifier = Modifier,
             view // Return the inflated view
         },
         modifier = modifier
+            .testTag("tag_" + drawingItem.name)
     )
 }

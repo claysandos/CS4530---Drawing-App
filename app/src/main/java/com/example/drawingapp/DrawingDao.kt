@@ -16,7 +16,7 @@ import androidx.room.Query
  */
 @Dao
 interface DrawingDao {
-    @Query("SELECT * FROM drawings")
+    @Query("SELECT * FROM drawings ORDER BY name DESC")
     suspend fun getAllDrawings(): List<DrawingEntity>
 
     @Insert
