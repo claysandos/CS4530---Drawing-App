@@ -1,20 +1,8 @@
 package com.example.drawingapp
 
-import android.util.Log
-import androidx.compose.ui.test.assertAny
-import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.hasParent
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onChild
-import androidx.compose.ui.test.onChildAt
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.GeneralLocation
 import androidx.test.espresso.action.GeneralSwipeAction
@@ -22,11 +10,9 @@ import androidx.test.espresso.action.Press
 import androidx.test.espresso.action.Swipe
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
-import androidx.test.espresso.action.ViewActions.doubleClick
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.typeText
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.rule.ActivityTestRule
@@ -34,74 +20,79 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Author: Clay Sandos, Noah Senesac, Kim
- * UIDs: u1461344,
- * Course: CS4530 - Drawing App: Phase 1
- * Date: February 23, 2025
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: March 28, 2025
  *
- * UITest class to test navigation of the UI
+ * UITest class to test:
+ * - Navigating the UI
+ * - Creating a drawing in the UI
+ * - Editing a drawing in the UI
+ * - Deleting a drawing in the UI
  */
 class UITest {
     @get:Rule
     var activityScenarioRule = ActivityTestRule(MainActivity::class.java)
-    val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-    var viewModel: MainViewModel = MainViewModel(app)
 
     @get:Rule(order = 2)
     val rule = createAndroidComposeRule<MainActivity>()
 
+    /**
+     * Navigation Tests
+     */
     @Test
-    fun fragmentTitleOnLaunch() {
-        // Check that fragment title displays correctly on launch
+    fun splashFragmentOnLaunch() {
+        // Check that fragment title displays "Picasso App" fragment title on launch
         onView(withId(R.id.fragmentTitle)).check(matches(withText("Picasso App")))
     }
 
     @Test
-    fun splashFragmentNewNavigation(){
-        // Click "new" button
+    fun splashFragmentNewNavigation() {
+        // Click "New Drawing" button
         onView(withId(R.id.newDrawing)).perform(click())
-        // Check that fragment title displays correct new fragment title (navigated to fragment)
+        // Check that fragment title displays "Draw" fragment title on navigation to DrawingFragment
         onView(withId(R.id.fragmentTitle)).check(matches(withText("Draw")))
-        onView(withId(R.id.backButton)).perform(click())
     }
 
     @Test
-    fun splashFragmentBrowseNavigation(){
+    fun splashFragmentBrowseNavigation() {
         // Click "Browse Drawings" button
         onView(withId(R.id.browseDrawing)).perform(click())
-        // Check that fragment title displays correct new fragment title (navigated to fragment)
-        onView(withId(R.id.fragmentTitle)).check(matches(withText("Drawings")))
-    }
-
-    // Drawing List Tests
-    @Test
-    fun drawingFragmentBackNavigation(){
-        // Click "new" button
-        onView(withId(R.id.newDrawing)).perform(click())
-        // Click back to DrawingList
-        onView(withId(R.id.backButton)).perform(click())
-        // Check that fragment title displays correct new fragment title (navigated to fragment)
+        // Check that fragment title displays "Drawings" fragment title on navigation to DrawingListFragment
         onView(withId(R.id.fragmentTitle)).check(matches(withText("Drawings")))
     }
 
     @Test
-    fun drawingListFragmentNewNavigation(){
-        // Click "Browse Drawings" button
-        onView(withId(R.id.browseDrawing)).perform(click())
-        // Click "new" button
-        rule.onNodeWithTag("NewComposeButton").performClick()
-        // Check that fragment title displays correct new fragment title (navigated to fragment)
-        onView(withId(R.id.fragmentTitle)).check(matches(withText("Draw")))
+    fun drawingFragmentBackNavigation() {
+        // Click "New Drawing" button to navigate to DrawingFragment
+        onView(withId(R.id.newDrawing)).perform(click())
+        // Click "Back" button to navigate to DrawingListFragment
         onView(withId(R.id.backButton)).perform(click())
+        // Check that fragment title displays "Drawings" fragment title on navigation to DrawingListFragment
+        onView(withId(R.id.fragmentTitle)).check(matches(withText("Drawings")))
     }
 
     @Test
-    fun addDrawing(){
-        // Click "Browse Drawings" button
+    fun drawingListFragmentNewNavigation() {
+        // Click "Browse Drawings" button to navigate to DrawingListFragment
         onView(withId(R.id.browseDrawing)).perform(click())
-        // Click "new" compose button
+        // Click "New" compose button to navigate to DrawingFragment
         rule.onNodeWithTag("NewComposeButton").performClick()
-        // Simulate drawing on canvas
+        // Check that fragment title displays "Draw" fragment title on navigation to DrawingFragment
+        onView(withId(R.id.fragmentTitle)).check(matches(withText("Draw")))
+    }
+
+    /**
+     * Drawing Tests
+     */
+    @Test
+    fun addDrawing() {
+        // Click "Browse Drawings" button to navigate to DrawingListFragment
+        onView(withId(R.id.browseDrawing)).perform(click())
+        // Click "New" compose button to navigate to DrawingFragment
+        rule.onNodeWithTag("NewComposeButton").performClick()
+        // Draw on canvas
         onView(withId(R.id.canvas)).perform(
             GeneralSwipeAction(
                 Swipe.SLOW,
@@ -110,26 +101,30 @@ class UITest {
                 Press.FINGER
             )
         )
-        // Change title of drawing
-        onView(withId(R.id.drawingTitle)).perform(click(), typeText("TestDrawing1"), closeSoftKeyboard())
-        // save drawing
+        // Set drawing title
+        onView(withId(R.id.drawingTitle)).perform(
+            click(),
+            typeText("TestDrawing1"),
+            closeSoftKeyboard()
+        )
+        // Click "Save" button to save drawing
         onView(withId(R.id.saveButton)).perform(click())
-        // confirm dialog
+        // Confirm dialog to save drawing
         onView(withText("Save")).perform(click())
-        // check if drawing has been added
+        // Check if drawing was saved
         rule.onNodeWithTag("tag_TestDrawing1").assertExists()
 
-        // Delete Drawing after test
+        // Delete drawing after test
         onView(withId(R.id.deleteButton)).perform(click())
     }
 
     @Test
-    fun editExistingDrawing(){
-        // Click "Browse Drawings" button
+    fun deleteDrawing() {
+        // Click "Browse Drawings" button to navigate to DrawingListFragment
         onView(withId(R.id.browseDrawing)).perform(click())
-        // Click "new" compose button
+        // Click "New" compose button to navigate to DrawingFragment
         rule.onNodeWithTag("NewComposeButton").performClick()
-        // Simulate drawing on canvas
+        // Draw on canvas
         onView(withId(R.id.canvas)).perform(
             GeneralSwipeAction(
                 Swipe.SLOW,
@@ -138,31 +133,66 @@ class UITest {
                 Press.FINGER
             )
         )
-        // Change title of drawing
-        onView(withId(R.id.drawingTitle)).perform(click(), typeText("TestDrawing2"), closeSoftKeyboard())
-        // save drawing
+        // Set drawing title
+        onView(withId(R.id.drawingTitle)).perform(
+            click(),
+            typeText("TestDrawing2"),
+            closeSoftKeyboard()
+        )
+        // Click "Save" button to save drawing
         onView(withId(R.id.saveButton)).perform(click())
-        // confirm dialog
+        // Confirm dialog to save drawing
         onView(withText("Save")).perform(click())
 
-        // click edit button
+        // Click "Delete" button to delete drawing
+        onView(withId(R.id.deleteButton)).perform(click())
+
+        // Check if drawing was deleted
+        rule.onNodeWithTag("tag_TestDrawing2").assertDoesNotExist()
+    }
+
+    @Test
+    fun editExistingDrawing() {
+        // Click "Browse Drawings" button to navigate to DrawingListFragment
+        onView(withId(R.id.browseDrawing)).perform(click())
+        // Click "New" compose button to navigate to DrawingFragment
+        rule.onNodeWithTag("NewComposeButton").performClick()
+        // Draw on canvas
+        onView(withId(R.id.canvas)).perform(
+            GeneralSwipeAction(
+                Swipe.SLOW,
+                GeneralLocation.CENTER,
+                GeneralLocation.TOP_CENTER,
+                Press.FINGER
+            )
+        )
+        // Set drawing title
+        onView(withId(R.id.drawingTitle)).perform(
+            click(),
+            typeText("TestDrawing3"),
+            closeSoftKeyboard()
+        )
+        // Click "Save" button to save drawing
+        onView(withId(R.id.saveButton)).perform(click())
+        // Confirm dialog to save drawing
+        onView(withText("Save")).perform(click())
+
+        // Click "Edit" button to load saved drawing in DrawingFragment
         onView(withId(R.id.editButton)).perform(click())
-        // change title
+        // Change drawing title
         onView(withId(R.id.drawingTitle)).perform(
             click(),
             replaceText("NewName"),
             closeSoftKeyboard()
         )
-
-        // save drawing
+        // Click "Save" button to save drawing
         onView(withId(R.id.saveButton)).perform(click())
-        // confirm dialog
+        // Confirm dialog to save drawing
         onView(withText("Save")).perform(click())
-        // check if drawing name has been changed in list
+        // Check if drawing was re-saved with new drawing title
         rule.onNodeWithTag("tag_NewName").assertExists()
 
-
-        // clean up list after assert
+        // Delete drawing after test
         onView(withId(R.id.deleteButton)).perform(click())
     }
 }

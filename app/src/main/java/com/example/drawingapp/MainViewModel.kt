@@ -21,13 +21,12 @@ data class DrawingItem(val name: String, val drawing: Bitmap?)
  * Date: March 28, 2025
  *
  * MainViewModel class to:
- * - Store number of saved drawings
  * - Get drawings list data (model) that the view can see (view-model) from database
  * - Add, remove, and replace drawings to/from drawings list
  * - Update currently clicked drawing to edit from drawings list
  */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
-    val repository: DrawingRepository
+    private val repository: DrawingRepository
 
     init {
         val dao = DrawingDatabase.getDatabase(application).drawingDao()
@@ -35,12 +34,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val savedDrawings = repository.getAllDrawings()
             actualDrawingList.value = savedDrawings
-            numDrawings = savedDrawings.size
         }
     }
-
-    // Keeps track of number of saved drawings
-    private var numDrawings: Int = 0
 
     // MODEL - Stores actual drawing list data (mutable)
     private val actualDrawingList: MutableStateFlow<List<DrawingItem>> =
@@ -61,7 +56,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val observableClickedDrawing = actualClickedDrawing as StateFlow<DrawingItem>
 
     /**
-     * Method to add a drawing to the list
+     * Function to add a drawing to the list
      *
      * @param drawingName - name of new drawing
      * @param drawing - new drawing image
@@ -71,7 +66,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val newDrawing = DrawingItem(drawingName, drawing)
             repository.insertDrawing(newDrawing)
             actualDrawingList.update { list -> list + newDrawing }
-            numDrawings++
         }
     }
 
@@ -86,7 +80,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             actualDrawingList.update { list ->
                 list.filter { it.name != drawing.name }
             }
-            numDrawings = actualDrawingList.value.size
         }
     }
 
@@ -116,14 +109,5 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         actualClickedDrawing.update {
             clickedDrawing
         }
-    }
-
-    /**
-     * Method to return the number of saved drawings
-     *
-     * @return the number of saved drawings
-     */
-    fun getNumDrawings(): Int {
-        return numDrawings
     }
 }

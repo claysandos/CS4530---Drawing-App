@@ -20,6 +20,11 @@ import java.io.FileOutputStream
  */
 class DrawingRepository(private val drawingDao: DrawingDao, private val context: Context) {
 
+    /**
+     * Suspend function to get list of all DrawingItems from files
+     *
+     * return - list of saved DrawingItems
+     */
     suspend fun getAllDrawings(): List<DrawingItem> {
         val entities = drawingDao.getAllDrawings()
         return entities.mapNotNull { entity ->
@@ -28,12 +33,22 @@ class DrawingRepository(private val drawingDao: DrawingDao, private val context:
         }
     }
 
+    /**
+     * Suspend function to insert DrawingItem information into database and drawing into file
+     *
+     * @param drawingItem - DrawingItem to insert
+     */
     suspend fun insertDrawing(drawingItem: DrawingItem): Long {
         val fileName = "${drawingItem.name}_${System.currentTimeMillis()}.png"
         val filePath = saveBitmapToFile(drawingItem.drawing!!, fileName)
         return drawingDao.insertDrawing(DrawingEntity(name = drawingItem.name, filePath = filePath))
     }
 
+    /**
+     * Suspend function to delete DrawingItem information from database and drawing from file
+     *
+     * @param drawingItem - DrawingItem to delete
+     */
     suspend fun deleteDrawing(drawingItem: DrawingItem) {
         val allEntities = drawingDao.getAllDrawings()
         val entity = allEntities.find { it.name == drawingItem.name }
@@ -46,6 +61,12 @@ class DrawingRepository(private val drawingDao: DrawingDao, private val context:
         }
     }
 
+    /**
+     * Private helper function to save drawing bitmap in new file
+     *
+     * @param bitmap - bitmap to save to new file
+     * @param fileName - new file name
+     */
     private fun saveBitmapToFile(bitmap: Bitmap, fileName: String): String {
         val file = File(context.filesDir, fileName)
         FileOutputStream(file).use {
@@ -54,6 +75,11 @@ class DrawingRepository(private val drawingDao: DrawingDao, private val context:
         return file.absolutePath
     }
 
+    /**
+     * Private helper function to load drawing bitmap from file
+     *
+     * @param filePath - path of drawing bitmap file
+     */
     private fun loadBitmapFromFile(filePath: String): Bitmap? {
         val file = File(filePath)
         return if (file.exists()) BitmapFactory.decodeFile(filePath) else null

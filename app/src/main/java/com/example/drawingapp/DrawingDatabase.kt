@@ -12,8 +12,8 @@ import androidx.room.RoomDatabase
  * Date: March 28, 2025
  *
  * Database class to:
- * - Declare the database
- * - Initialize the DAO and its methods to interact with the database
+ * - Declare the database and its getter
+ * - Initialize the DAO
  */
 @Database(entities = [DrawingEntity::class], version = 1, exportSchema = false)
 abstract class DrawingDatabase : RoomDatabase() {
@@ -23,6 +23,9 @@ abstract class DrawingDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: DrawingDatabase? = null
 
+        /**
+         * Function to get the drawing database
+         */
         fun getDatabase(context: Context): DrawingDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(

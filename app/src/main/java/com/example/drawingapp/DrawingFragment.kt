@@ -29,7 +29,7 @@ import androidx.navigation.fragment.findNavController
  */
 class DrawingFragment : Fragment(R.layout.fragment_drawing) {
     // VM to hold brush properties
-    private val drawingViewModel: DrawingViewModel by viewModels()
+    // private val drawingViewModel: DrawingViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -49,9 +49,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                     // Use currently clicked drawing flow
                     mainActivity?.viewModel?.observableClickedDrawing?.collect {
                         if (it.name != "Default") {
-                            var savedDrawingToEdit: Bitmap? = Bitmap.createBitmap(it.drawing!!)
-                            drawingBinding.canvas.setBitMap(savedDrawingToEdit!!, it.name)
+                            val savedDrawingToEdit: Bitmap = Bitmap.createBitmap(it.drawing!!)
+                            drawingBinding.canvas.setBitMap(savedDrawingToEdit, it.name)
                             drawingBinding.drawingTitle.setText(it.name)
+
                             mainActivity.viewModel.updateClickedDrawing(
                                 DrawingItem(
                                     "Default",
@@ -64,21 +65,18 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
             }
         }
 
-        // Back button listener to navigate back to saved drawings
+        // "Back" button listener to navigate back to saved drawings
         drawingBinding.backButton.setOnClickListener {
             // Navigate to DrawingListFragment
             findNavController().navigate(R.id.action_drawingFragment_to_drawingListFragment)
-
-            // old nav logic
-            // mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
         }
 
-        // Save button listener to prompt the user to save and navigate back to saved drawings
+        // "Save" button listener to prompt the user to save and navigate back to saved drawings
         drawingBinding.saveButton.setOnClickListener {
             // Get the current drawing title
             val drawingTitle = drawingBinding.drawingTitle.text.toString()
 
-            // Drawing must have a title to save
+            // Drawing must have title to save
             if (drawingTitle == "") {
                 Toast.makeText(context, "Enter a title to save your drawing.", Toast.LENGTH_SHORT)
                     .show()
@@ -100,9 +98,6 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
             } else {
                 // Navigate to DrawingListFragment
                 findNavController().navigate(R.id.action_drawingFragment_to_drawingListFragment)
-
-                // old nav logic
-                // mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
             }
         }
 
@@ -187,7 +182,7 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
         }
 
         // Brush size slider listener to update the brush size
-        drawingBinding.brushSizeSlider.addOnChangeListener { slider, value, fromUser ->
+        drawingBinding.brushSizeSlider.addOnChangeListener { _, value, _ ->
             drawingBinding.canvas.setBrushSize(value)
         }
 
@@ -254,17 +249,16 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
                 }
             }
         }
-
         // Inflate the layout for this fragment
         return drawingBinding.root
     }
 
     /**
-     * Method to display a save prompt to save new drawing or changes to existing drawing
+     * Private helper function to display a save prompt to save new drawing or changes to existing drawing
      *
      * @param saveState - state representing whether the drawing already exists
      */
-    fun savePrompt(saveState: String, drawingBinding: FragmentDrawingBinding) {
+    private fun savePrompt(saveState: String, drawingBinding: FragmentDrawingBinding) {
         // Access to MainActivity navigation function
         val mainActivity = activity as? MainActivity
         // Get the current drawing title
@@ -275,36 +269,30 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
             builder.setTitle("Save Drawing")
                 .setMessage("Do you want to save your new drawing?")
                 .setCancelable(false)
-                .setPositiveButton("Save") { dialog, id ->
+                .setPositiveButton("Save") { _, _ ->
                     mainActivity?.viewModel?.addDrawing(
                         drawingTitle,
                         drawingBinding.canvas.getBitMap()
                     )
                     // Navigate to DrawingListFragment
                     findNavController().navigate(R.id.action_drawingFragment_to_drawingListFragment)
-
-                    // old nav logic
-                    // mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
                 }
-                .setNeutralButton("Cancel") { dialog, id ->
+                .setNeutralButton("Cancel") { dialog, _ ->
                     dialog.dismiss()
                 }
         } else {
             builder.setTitle("Save Changes")
                 .setMessage("Do you want to save these changes to your existing drawing?")
                 .setCancelable(false)
-                .setPositiveButton("Save") { dialog, id ->
+                .setPositiveButton("Save") { _, _ ->
                     mainActivity?.viewModel?.replaceDrawing(
                         drawingBinding.canvas.getCanvasSaved()!!,
                         DrawingItem(drawingTitle, drawingBinding.canvas.getBitMap())
                     )
                     // Navigate to DrawingListFragment
                     findNavController().navigate(R.id.action_drawingFragment_to_drawingListFragment)
-
-                    // old nav logic
-                    //mainActivity?.navigateFragment(DrawingListFragment(), "Drawings")
                 }
-                .setNeutralButton("Cancel") { dialog, id ->
+                .setNeutralButton("Cancel") { dialog, _ ->
                     dialog.dismiss()
                 }
         }

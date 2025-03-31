@@ -73,7 +73,9 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
             bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             customCanvas = Canvas(bitmap!!)
         } else {
-            customCanvas = Canvas(bitmap!!)
+            val mutableBitmap = bitmap!!.copy(Bitmap.Config.ARGB_8888, true)
+            customCanvas = Canvas(mutableBitmap)
+            bitmap = mutableBitmap
         }
     }
 
@@ -90,8 +92,6 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
             if (!preview) {
                 // rectangle
                 customCanvas?.drawRect(startX, endY, endX, startY, brush)
-            } else {
-                // TODO: preview
             }
         } else if (drawCircle) {
             if (!preview) {
@@ -102,13 +102,10 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
                     Math.abs(xLength / 2),
                     brush
                 )
-            } else {
-                //TODO: Preview
             }
         } else {
             customCanvas?.drawPath(path, brush)
         }
-
         canvas.drawBitmap(bitmap!!, 0f, 0f, null)
     }
 
@@ -187,7 +184,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     }
 
     /**
-     * Method to set the brush color being drawn
+     * Function to set the brush color being drawn
      *
      * @param color - color to set the brush to
      */
@@ -196,12 +193,12 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     }
 
     /**
-     * Method to toggle the eraser functionality on or off
+     * Function to toggle the eraser functionality on or off
      *
-     * @param state - eraser state to switch to
+     * @param eraserState - eraser state to switch to
      */
-    fun toggleErase(state: Boolean) {
-        if (state) {
+    fun toggleErase(eraserState: Boolean) {
+        if (eraserState) {
             // ON
             colorBeforeErasing = brush.color
             brush.color = Color.WHITE
@@ -212,7 +209,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     }
 
     /**
-     * Method to set the brush size being drawn
+     * Function to set the brush size being drawn
      *
      * @param size - size to set the brush to
      */
@@ -221,7 +218,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     }
 
     /**
-     * Method to set the shape being drawn
+     * Function to set the shape being drawn
      *
      * @param shape - shape to draw
      */
@@ -245,25 +242,25 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     }
 
     /**
-     * Method to get whether the canvas has been edited
+     * Function to get whether the canvas has been edited
      *
-     * @return - boolean representing whether the canvas has been edited
+     * @return - edited state of the canvas
      */
     fun getCanvasEdited(): Boolean {
         return canvasEdited
     }
 
     /**
-     * Method to set whether the canvas has been edited
+     * Function to set whether the canvas has been edited
      *
-     * @param edited - boolean representing whether the canvas has been edited or not
+     * @param edited - edited state of the canvas
      */
     fun setCanvasEdited(edited: Boolean) {
         canvasEdited = edited
     }
 
     /**
-     * Method to get the title of the saved drawing (if previously saved)
+     * Function to get the title of the saved drawing (if previously saved)
      *
      * @return - string representing title of saved drawing (if previously saved)
      */
@@ -272,7 +269,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     }
 
     /**
-     * Method to get the bitmap being edited
+     * Function to get the bitmap being edited
      *
      * @return - bitmap representing the drawing
      */
@@ -281,15 +278,13 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     }
 
     /**
-     * Method to set the bitmap and title of saved drawing being edited
+     * Function to set the bitmap and title of saved drawing being edited
      *
      * @param savedDrawing - bitmap of saved drawing to set canvas to
      * @param savedDrawingTitle - title of saved drawing
      */
     fun setBitMap(savedDrawing: Bitmap, savedDrawingTitle: String) {
-        if(bitmap != null) {
-            bitmap = savedDrawing
-        }
+        bitmap = savedDrawing
         canvasEdited = false
         drawingSavedTitle = savedDrawingTitle
     }

@@ -56,6 +56,7 @@ dependencies {
     implementation("com.google.android.material:material:1.6.1")
     implementation(libs.androidx.gridlayout)
     implementation(libs.androidx.ui.android)
+    implementation(libs.androidx.ui.test.junit4.android)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -68,10 +69,9 @@ dependencies {
     implementation("androidx.compose.material:material")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
-    // new compose testing dependencies
+    // Compose testing dependencies
     androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.3.3")
     debugImplementation("androidx.compose.ui:ui-test-manifest:1.3.3")
-
 
     // Nav Graph
     implementation("androidx.navigation:navigation-fragment-ktx:2.6.0")
