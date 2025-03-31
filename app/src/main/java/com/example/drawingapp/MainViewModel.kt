@@ -27,7 +27,7 @@ data class DrawingItem(val name: String, val drawing: Bitmap?)
  * - Update currently clicked drawing to edit from drawings list
  */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository: DrawingRepository
+    val repository: DrawingRepository
 
     init {
         val dao = DrawingDatabase.getDatabase(application).drawingDao()

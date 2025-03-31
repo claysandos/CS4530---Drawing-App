@@ -28,7 +28,9 @@ import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -79,7 +81,7 @@ class DrawingListFragment : Fragment(R.layout.fragment_drawing_list) {
 
                     @Composable
                     override fun rippleAlpha(): RippleAlpha = RippleAlpha(
-                        pressedAlpha = 0.3f, // Adjust as needed
+                        pressedAlpha = 1.0f, // Adjust as needed
                         focusedAlpha = 0.3f,  // Adjust as needed
                         draggedAlpha = 0.3f,  // Adjust as needed
                         hoveredAlpha = 0.3f   // Adjust as needed
@@ -110,26 +112,23 @@ class DrawingListFragment : Fragment(R.layout.fragment_drawing_list) {
                     }
 
                     // Get all facts from the database through the VM
-                    val allDrawings =
-                        mainActivity?.viewModel?.observableDrawingList?.collectAsState()?.value
+                    var allDrawings = mainActivity?.viewModel?.observableDrawingList?.collectAsState()?.value?.toMutableStateList()
 
                     // Drawings List
                     if (!allDrawings?.isEmpty()!!) {
                         LazyColumn(
                             verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier
-                                .align(Alignment.CenterHorizontally)
+                                .align(Alignment.CenterHorizontally),
                         ) {
-                            itemsIndexed(allDrawings!!) { index, drawingItem ->
-                                Log.e("CREATED", "Drawing Created: ${drawingItem.name}")
+                            itemsIndexed(items = allDrawings, key = { _, item -> item.hashCode() }) { index, drawingItem ->
                                 DrawingItemRow(drawingItem = drawingItem,
                                     onEditClick = { item ->
-                                        mainActivity.viewModel?.updateClickedDrawing(item)
+                                        mainActivity?.viewModel?.updateClickedDrawing(drawingItem)
                                         // Navigate to DrawingFragment
                                         findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
                                     },
                                     onDeleteClick = { item ->
-                                        Log.e("DELETE", "Deleted Drawing: ${item.name}")
-                                        mainActivity.viewModel?.removeDrawing(item)
+                                        mainActivity?.viewModel?.removeDrawing(drawingItem)
                                     })
                             }
                         }
@@ -137,7 +136,6 @@ class DrawingListFragment : Fragment(R.layout.fragment_drawing_list) {
                 }
             }
         }
-
 
         // Get inflated fragment view binding
         val drawingListBinding = FragmentDrawingListBinding.inflate(inflater, container, false)
