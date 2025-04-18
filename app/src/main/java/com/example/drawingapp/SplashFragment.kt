@@ -27,16 +27,22 @@ class SplashFragment : Fragment(R.layout.fragment_splash) {
         // Get inflated fragment view binding
         val splashBinding = FragmentSplashBinding.inflate(inflater, container, false)
 
-        // "Browse Drawings" button listener to navigate to DrawingListFragment
-        splashBinding.browseDrawing.setOnClickListener {
+        // "Browse Local Drawings" button listener to navigate to DrawingListFragment
+        splashBinding.browseLocalDrawing.setOnClickListener {
             // Navigate to DrawingListFragment
             findNavController().navigate(R.id.action_splashFragment_to_drawingListFragment)
         }
 
-        // "New Drawing" button listener to navigate to DrawingFragment
-        splashBinding.newDrawing.setOnClickListener {
+        // "New Local Drawing" button listener to navigate to DrawingFragment
+        splashBinding.newLocalDrawing.setOnClickListener {
             // Navigate to DrawingFragment
             findNavController().navigate(R.id.action_splashFragment_to_drawingFragment)
+        }
+        
+        // "Browse Community Drawing" button listener to navigate to CommunityDrawingListFragment
+        splashBinding.browseCommunityDrawing.setOnClickListener{
+            // Navigate to CommunityDrawingListFragment
+            // TODO
         }
 
         // Inflate the layout for this fragment

@@ -50,7 +50,7 @@ class UITest {
     @Test
     fun splashFragmentNewNavigation() {
         // Click "New Drawing" button
-        onView(withId(R.id.newDrawing)).perform(click())
+        onView(withId(R.id.newLocalDrawing)).perform(click())
         // Check that fragment title displays "Draw" fragment title on navigation to DrawingFragment
         onView(withId(R.id.fragmentTitle)).check(matches(withText("Draw")))
     }
@@ -58,7 +58,7 @@ class UITest {
     @Test
     fun splashFragmentBrowseNavigation() {
         // Click "Browse Drawings" button
-        onView(withId(R.id.browseDrawing)).perform(click())
+        onView(withId(R.id.browseLocalDrawing)).perform(click())
         // Check that fragment title displays "Drawings" fragment title on navigation to DrawingListFragment
         onView(withId(R.id.fragmentTitle)).check(matches(withText("Drawings")))
     }
@@ -66,7 +66,7 @@ class UITest {
     @Test
     fun drawingFragmentBackNavigation() {
         // Click "New Drawing" button to navigate to DrawingFragment
-        onView(withId(R.id.newDrawing)).perform(click())
+        onView(withId(R.id.newLocalDrawing)).perform(click())
         // Click "Back" button to navigate to DrawingListFragment
         onView(withId(R.id.backButton)).perform(click())
         // Check that fragment title displays "Drawings" fragment title on navigation to DrawingListFragment
@@ -76,7 +76,7 @@ class UITest {
     @Test
     fun drawingListFragmentNewNavigation() {
         // Click "Browse Drawings" button to navigate to DrawingListFragment
-        onView(withId(R.id.browseDrawing)).perform(click())
+        onView(withId(R.id.browseLocalDrawing)).perform(click())
         // Click "New" compose button to navigate to DrawingFragment
         rule.onNodeWithTag("NewComposeButton").performClick()
         // Check that fragment title displays "Draw" fragment title on navigation to DrawingFragment
@@ -89,7 +89,7 @@ class UITest {
     @Test
     fun addDrawing() {
         // Click "Browse Drawings" button to navigate to DrawingListFragment
-        onView(withId(R.id.browseDrawing)).perform(click())
+        onView(withId(R.id.browseLocalDrawing)).perform(click())
         // Click "New" compose button to navigate to DrawingFragment
         rule.onNodeWithTag("NewComposeButton").performClick()
         // Draw on canvas
@@ -121,7 +121,7 @@ class UITest {
     @Test
     fun deleteDrawing() {
         // Click "Browse Drawings" button to navigate to DrawingListFragment
-        onView(withId(R.id.browseDrawing)).perform(click())
+        onView(withId(R.id.browseLocalDrawing)).perform(click())
         // Click "New" compose button to navigate to DrawingFragment
         rule.onNodeWithTag("NewComposeButton").performClick()
         // Draw on canvas
@@ -154,7 +154,7 @@ class UITest {
     @Test
     fun editExistingDrawing() {
         // Click "Browse Drawings" button to navigate to DrawingListFragment
-        onView(withId(R.id.browseDrawing)).perform(click())
+        onView(withId(R.id.browseLocalDrawing)).perform(click())
         // Click "New" compose button to navigate to DrawingFragment
         rule.onNodeWithTag("NewComposeButton").performClick()
         // Draw on canvas
