@@ -14,6 +14,9 @@
         <action
             android:id="@+id/action_splashFragment_to_drawingFragment"
             app:destination="@id/drawingFragment" />
+        <action
+            android:id="@+id/action_splashFragment_to_communityDrawingListFragment"
+            app:destination="@id/communityDrawingListFragment" />
     </fragment>
 
     <fragment
@@ -23,6 +26,9 @@
         <action
             android:id="@+id/action_drawingListFragment_to_drawingFragment"
             app:destination="@id/drawingFragment" />
+        <action
+            android:id="@+id/action_drawingListFragment_to_communityDrawingListFragment"
+            app:destination="@id/communityDrawingListFragment" />
     </fragment>
 
     <fragment
@@ -31,6 +37,14 @@
         android:label="Draw">
         <action
             android:id="@+id/action_drawingFragment_to_drawingListFragment"
+            app:destination="@id/drawingListFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/communityDrawingListFragment"
+        android:name="com.example.drawingapp.CommunityDrawingListFragment"
+        android:label="Shared Drawings">
+        <action
+            android:id="@+id/action_communityDrawingListFragment_to_drawingListFragment"
             app:destination="@id/drawingListFragment" />
     </fragment>
 

@@ -19,14 +19,37 @@ import java.io.FileOutputStream
  * - Save/load bitmaps to files
  */
 class DrawingRepository(private val drawingDao: DrawingDao, private val context: Context) {
+    /**
+     * Suspend function to get list of all shared DrawingItems from files
+     *
+     * return - list of shared DrawingItems
+     */
+    suspend fun getAllSharedDrawings(): List<DrawingItem> {
+        val entities = drawingDao.getAllSharedDrawings()
+        return entities.mapNotNull { entity ->
+            var bitmap = loadBitmapFromFile(entity.filePath)
+            DrawingItem(entity.name, bitmap)
+        }
+    }
 
     /**
-     * Suspend function to get list of all DrawingItems from files
+     * Suspend function to insert shared DrawingItem information into database and shared drawing into file
+     *
+     * @param drawingItem - shared DrawingItem to insert
+     */
+    suspend fun insertSharedDrawing(drawingItem: DrawingItem): Long {
+        val fileName = "${drawingItem.name}_${System.currentTimeMillis()}.png"
+        val filePath = saveBitmapToFile(drawingItem.drawing!!, fileName)
+        return drawingDao.insertSharedDrawing(SharedDrawingEntity(name = drawingItem.name, filePath = filePath))
+    }
+
+    /**
+     * Suspend function to get list of all saved DrawingItems from files
      *
      * return - list of saved DrawingItems
      */
-    suspend fun getAllDrawings(): List<DrawingItem> {
-        val entities = drawingDao.getAllDrawings()
+    suspend fun getAllSavedDrawings(): List<DrawingItem> {
+        val entities = drawingDao.getAllSavedDrawings()
         return entities.mapNotNull { entity ->
             val bitmap = loadBitmapFromFile(entity.filePath)
             DrawingItem(entity.name, bitmap)
@@ -34,23 +57,23 @@ class DrawingRepository(private val drawingDao: DrawingDao, private val context:
     }
 
     /**
-     * Suspend function to insert DrawingItem information into database and drawing into file
+     * Suspend function to insert saved DrawingItem information into database and drawing into file
      *
      * @param drawingItem - DrawingItem to insert
      */
-    suspend fun insertDrawing(drawingItem: DrawingItem): Long {
+    suspend fun insertSavedDrawing(drawingItem: DrawingItem): Long {
         val fileName = "${drawingItem.name}_${System.currentTimeMillis()}.png"
         val filePath = saveBitmapToFile(drawingItem.drawing!!, fileName)
         return drawingDao.insertDrawing(DrawingEntity(name = drawingItem.name, filePath = filePath))
     }
 
     /**
-     * Suspend function to delete DrawingItem information from database and drawing from file
+     * Suspend function to delete saved DrawingItem information from database and drawing from file
      *
      * @param drawingItem - DrawingItem to delete
      */
-    suspend fun deleteDrawing(drawingItem: DrawingItem) {
-        val allEntities = drawingDao.getAllDrawings()
+    suspend fun deleteSavedDrawing(drawingItem: DrawingItem) {
+        val allEntities = drawingDao.getAllSavedDrawings()
         val entity = allEntities.find { it.name == drawingItem.name }
         entity?.let {
             val file = File(it.filePath)

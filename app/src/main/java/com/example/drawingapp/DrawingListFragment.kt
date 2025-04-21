@@ -6,12 +6,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -81,55 +85,85 @@ class DrawingListFragment : Fragment() {
                     )
                 }
 
-                Column {
+                Box {
                     // "New" Button
                     CompositionLocalProvider(LocalRippleTheme provides whiteRippleTheme) {
                         Button(
-                            onClick = {
-                                // Navigate to DrawingFragment
-                                findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                backgroundColor = Color(0xFFB70202), // Button background color
-                                contentColor = Color.White  // Button text color
-                            ),
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .testTag("NewComposeButton")
-                                .padding(top = 3.dp)
-                                .size(88.dp, 42.dp) // Set the size for the circular button
-                                .indication(interactionSource, rememberRipple(color = Color.White)),
-                            interactionSource = interactionSource
-                        )
-                        {
-                            Text("New")
+                                onClick = {
+                                    // Navigate to DrawingFragment
+                                    findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    backgroundColor = Color(0xFFB70202), // Button background color
+                                    contentColor = Color.White  // Button text color
+                                ),
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .testTag("NewComposeButton")
+                                    .padding(top = 3.dp, bottom = 3.dp)
+                                    .align(Alignment.TopStart)
+                                    .size(88.dp, 42.dp) // Set the size for the circular button
+                                    .indication(interactionSource, rememberRipple(color = Color.White)),
+                                interactionSource = interactionSource
+                            )
+                            {
+                                Text("New")
+                            }
+
+                            Button(
+                                onClick = {
+                                    // Navigate to CommunityDrawingListFragment
+                                    findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    backgroundColor = Color(0xFFB70202), // Button background color
+                                    contentColor = Color.White  // Button text color
+                                ),
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .testTag("CommunityDrawingsButton")
+                                    .padding(top = 3.dp)
+                                    .align(Alignment.TopEnd)
+                                    .size(220.dp, 42.dp) // Set the size for the circular button
+                                    .indication(interactionSource, rememberRipple(color = Color.White)),
+                                interactionSource = interactionSource
+                            )
+                            {
+                                Text("Community Drawings")
+                            }
                         }
-                    }
 
-                    // Get all facts from the database through the VM
-                    val allDrawings =
-                        mainActivity?.viewModel?.observableDrawingList?.collectAsState()?.value?.toMutableStateList()
+                    Box(modifier = Modifier.padding(top = 50.dp, start = 130.dp)){
+                        // Get all facts from the database through the VM
+                        val allDrawings =
+                            mainActivity?.viewModel?.observableDrawingList?.collectAsState()?.value?.toMutableStateList()
 
-                    // Drawings List
-                    if (!allDrawings?.isEmpty()!!) {
-                        LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .testTag("ComposeList")
-                                .align(Alignment.CenterHorizontally),
-                        ) {
-                            itemsIndexed(
-                                items = allDrawings,
-                                key = { _, item -> item.hashCode() }) { _, drawingItem ->
-                                DrawingItemRow(drawingItem = drawingItem,
-                                    onEditClick = { _ ->
-                                        mainActivity.viewModel.updateClickedDrawing(drawingItem)
-                                        // Navigate to DrawingFragment
-                                        findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
-                                    },
-                                    onDeleteClick = { _ ->
-                                        mainActivity.viewModel.removeDrawing(drawingItem)
-                                    })
+                        // Drawings List
+                        if (!allDrawings?.isEmpty()!!) {
+                            LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier
+                                    .testTag("ComposeList")
+                                    .align(Alignment.Center),
+                            ) {
+                                itemsIndexed(
+                                    items = allDrawings,
+                                    key = { _, item -> item.hashCode() }) { _, drawingItem ->
+                                    DrawingItemRow(drawingItem = drawingItem,
+                                        onEditClick = { _ ->
+                                            mainActivity.viewModel.updateClickedDrawing(drawingItem)
+                                            // Navigate to DrawingFragment
+                                            findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
+                                        },
+                                        onDeleteClick = { _ ->
+                                            mainActivity.viewModel.removeDrawing(drawingItem)
+                                        },
+                                        onShareClick = { _ ->
+                                            mainActivity.viewModel.addSharedDrawing(drawingItem.name, drawingItem.drawing)
+                                            // Navigate to CommunityDrawingListFragment
+                                            findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
+                                        })
+                                }
                             }
                         }
                     }
@@ -144,7 +178,8 @@ class DrawingListFragment : Fragment() {
 @Composable
 fun DrawingItemRow(
     drawingItem: DrawingItem, modifier: Modifier = Modifier,
-    onDeleteClick: (DrawingItem) -> Unit, onEditClick: (DrawingItem) -> Unit
+    onDeleteClick: (DrawingItem) -> Unit, onEditClick: (DrawingItem) -> Unit,
+    onShareClick: (DrawingItem) -> Unit
 ) {
     // Use AndroidView to inflate the XML layout
     AndroidView(
@@ -158,6 +193,7 @@ fun DrawingItemRow(
             val drawingImage = view.findViewById<ImageView>(R.id.previewImage)
             val deleteButton = view.findViewById<Button>(R.id.deleteButton)
             val editButton = view.findViewById<Button>(R.id.editButton)
+            val shareButton = view.findViewById<ImageButton>(R.id.shareButton)
 
             // Set view content
             drawingName.text = drawingItem.name
@@ -171,6 +207,12 @@ fun DrawingItemRow(
             // "Delete" button listener to delete drawing from composable list
             deleteButton.setOnClickListener {
                 onDeleteClick(drawingItem)
+            }
+
+            // "Share" button listener to log user in and share drawing to the community drawing list
+            shareButton.setOnClickListener{
+                // IF USER IS AUTHENTICATED
+                onShareClick(drawingItem)
             }
 
             view // Return the inflated view

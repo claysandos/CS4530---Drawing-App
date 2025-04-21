@@ -32,10 +32,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val dao = DrawingDatabase.getDatabase(application).drawingDao()
         repository = DrawingRepository(dao, application)
         viewModelScope.launch {
-            val savedDrawings = repository.getAllDrawings()
+            val savedDrawings = repository.getAllSavedDrawings()
             actualDrawingList.value = savedDrawings
+            val sharedDrawings = repository.getAllSharedDrawings()
+            actualSharedDrawingList.value = sharedDrawings
         }
     }
+
+    // MODEL = Stores actual shared drawing list data (mutable)
+    private val actualSharedDrawingList: MutableStateFlow<List<DrawingItem>> =
+        MutableStateFlow(
+            listOf()
+        )
 
     // MODEL - Stores actual drawing list data (mutable)
     private val actualDrawingList: MutableStateFlow<List<DrawingItem>> =
@@ -49,11 +57,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             DrawingItem("Default", Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888))
         )
 
+    // VM - Stores read-only shared drawing list data that view can see (immutable)
+    val observableSharedDrawingList = actualSharedDrawingList as StateFlow<List<DrawingItem>>
+
     // VM - Stores read-only drawing list data that view can see (immutable)
     val observableDrawingList = actualDrawingList as StateFlow<List<DrawingItem>>
 
     // VM - Stores read-only clicked drawing data that view can see (immutable)
     val observableClickedDrawing = actualClickedDrawing as StateFlow<DrawingItem>
+
+    /**
+     * Function to add a shared drawing to the list
+     *
+     * @param drawingName - name of new shared drawing
+     * @param drawing - new shared drawing image
+     */
+    fun addSharedDrawing(drawingName: String, drawing: Bitmap?){
+        viewModelScope.launch{
+            val newSharedDrawing = DrawingItem(drawingName, drawing)
+            repository.insertSharedDrawing(newSharedDrawing)
+            actualSharedDrawingList.update { list -> list + newSharedDrawing}
+        }
+    }
 
     /**
      * Function to add a drawing to the list
@@ -64,7 +89,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun addDrawing(drawingName: String, drawing: Bitmap?) {
         viewModelScope.launch {
             val newDrawing = DrawingItem(drawingName, drawing)
-            repository.insertDrawing(newDrawing)
+            repository.insertSavedDrawing(newDrawing)
             actualDrawingList.update { list -> list + newDrawing }
         }
     }
@@ -76,7 +101,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun removeDrawing(drawing: DrawingItem) {
         viewModelScope.launch {
-            repository.deleteDrawing(drawing)
+            repository.deleteSavedDrawing(drawing)
             actualDrawingList.update { list ->
                 list.filter { it.name != drawing.name }
             }
@@ -92,9 +117,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val existing = actualDrawingList.value.find { it.name == originalName }
             if (existing != null) {
-                repository.deleteDrawing(existing)
+                repository.deleteSavedDrawing(existing)
             }
-            repository.insertDrawing(drawing)
+            repository.insertSavedDrawing(drawing)
             actualDrawingList.update { list ->
                 list.filter { it.name != originalName } + drawing
             }

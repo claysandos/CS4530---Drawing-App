@@ -42,7 +42,7 @@ class SplashFragment : Fragment(R.layout.fragment_splash) {
         // "Browse Community Drawing" button listener to navigate to CommunityDrawingListFragment
         splashBinding.browseCommunityDrawing.setOnClickListener{
             // Navigate to CommunityDrawingListFragment
-            // TODO
+            findNavController().navigate(R.id.action_splashFragment_to_communityDrawingListFragment)
         }
 
         // Inflate the layout for this fragment

@@ -6,11 +6,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,6 +61,8 @@ class CommunityDrawingListFragment : Fragment() {
         val mainActivity = activity as? MainActivity
         // ComposeView to display composable list in the fragment
         val composeView = ComposeView(requireContext())
+        // Boolean representing whether the user is authenticated in the community server
+        val serverAuthentication = false
 
         composeView.apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -78,56 +82,75 @@ class CommunityDrawingListFragment : Fragment() {
                     )
                 }
 
-                Column {
+                // Authenticate User in Community Server
+
+                Box {
                     // "Log In" Button
                     CompositionLocalProvider(LocalRippleTheme provides whiteRippleTheme) {
                         Button(
                             onClick = {
-                                // Navigate to DrawingFragment
-                                findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
+                                // Navigate to DrawingListFragment
+                                findNavController().navigate(R.id.action_communityDrawingListFragment_to_drawingListFragment)
                             },
                             colors = ButtonDefaults.buttonColors(
-                                backgroundColor = Color(0xFFB70202), // Button background color
-                                contentColor = Color.White  // Button text color
+                                backgroundColor = Color(0xFFB70202),
+                                contentColor = Color.White
                             ),
                             shape = CircleShape,
                             modifier = Modifier
-                                .testTag("LogInButton")
+                                .testTag("NavigateToDrawingListButton")
+                                .align(Alignment.TopStart)
                                 .padding(top = 3.dp)
-                                .size(88.dp, 42.dp) // Set the size for the circular button
+                                .size(150.dp, 42.dp)
                                 .indication(interactionSource, rememberRipple(color = Color.White)),
                             interactionSource = interactionSource
                         )
                         {
-                            // If not authenticated display "Log In", else display shared drawings
-                            Text("Log In")
+                            Text("Local Drawings")
                         }
-                    }
 
-                    // Get all drawings from the database through the VM
-                    val allDrawings =
-                        mainActivity?.viewModel?.observableDrawingList?.collectAsState()?.value?.toMutableStateList()
+                        if(!serverAuthentication){
+                            Button(
+                                onClick = {
+                                    // Navigate to DrawingFragment
+                                    findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    backgroundColor = Color(0xFFB70202),
+                                    contentColor = Color.White
+                                ),
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .testTag("LogInButton")
+                                    .align(Alignment.Center)
+                                    .padding(top = 3.dp)
+                                    .size(88.dp, 42.dp)
+                                    .indication(interactionSource, rememberRipple(color = Color.White)),
+                                interactionSource = interactionSource
+                            )
+                            {
+                                // If not authenticated display "Log In", else display shared drawings
+                                Text("Log In")
+                            }
+                        }else{
+                            // Get all drawings from the database through the VM
+                            val allSharedDrawings =
+                                mainActivity?.viewModel?.observableSharedDrawingList?.collectAsState()?.value?.toMutableStateList()
 
-                    // Drawings List
-                    if (!allDrawings?.isEmpty()!!) {
-                        LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .testTag("ComposeList")
-                                .align(Alignment.CenterHorizontally),
-                        ) {
-                            itemsIndexed(
-                                items = allDrawings,
-                                key = { _, item -> item.hashCode() }) { _, drawingItem ->
-                                DrawingItemRow(drawingItem = drawingItem,
-                                    onEditClick = { _ ->
-                                        mainActivity.viewModel.updateClickedDrawing(drawingItem)
-                                        // Navigate to DrawingFragment
-                                        findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
-                                    },
-                                    onDeleteClick = { _ ->
-                                        mainActivity.viewModel.removeDrawing(drawingItem)
-                                    })
+                            // Drawings List
+                            if (!allSharedDrawings?.isEmpty()!!) {
+                                LazyColumn(
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier
+                                        .testTag("SharedComposeList")
+                                        .align(Alignment.TopCenter),
+                                ) {
+                                    itemsIndexed(
+                                        items = allSharedDrawings,
+                                        key = { _, item -> item.hashCode()}) { _, drawingItem ->
+                                        SharedDrawingItemRow(drawingItem = drawingItem)
+                                    }
+                                }
                             }
                         }
                     }
@@ -140,36 +163,23 @@ class CommunityDrawingListFragment : Fragment() {
 }
 
 @Composable
-fun CommunityDrawingItemRow(
-    drawingItem: DrawingItem, modifier: Modifier = Modifier,
-    onDeleteClick: (DrawingItem) -> Unit, onEditClick: (DrawingItem) -> Unit
+fun SharedDrawingItemRow(
+    drawingItem: DrawingItem, modifier: Modifier = Modifier
 ) {
     // Use AndroidView to inflate the XML layout
     AndroidView(
         factory = { context ->
             // Inflate the XML layout
             val view = LayoutInflater.from(context)
-                .inflate(R.layout.item_drawing, null) as ConstraintLayout
+                .inflate(R.layout.shared_drawing, null) as ConstraintLayout
 
             // Get views in XML layout
             val drawingName = view.findViewById<TextView>(R.id.nameText)
             val drawingImage = view.findViewById<ImageView>(R.id.previewImage)
-            val deleteButton = view.findViewById<Button>(R.id.deleteButton)
-            val editButton = view.findViewById<Button>(R.id.editButton)
 
             // Set view content
             drawingName.text = drawingItem.name
             drawingImage.setImageBitmap(drawingItem.drawing)
-
-            // "Edit" button listener to load drawing in DrawingFragment
-            editButton.setOnClickListener {
-                onEditClick(drawingItem)
-            }
-
-            // "Delete" button listener to delete drawing from composable list
-            deleteButton.setOnClickListener {
-                onDeleteClick(drawingItem)
-            }
 
             view // Return the inflated view
         },
