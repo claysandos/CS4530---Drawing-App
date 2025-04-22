@@ -15,6 +15,11 @@ import kotlinx.coroutines.launch
 data class DrawingItem(val name: String, val drawing: Bitmap?)
 
 /**
+ * Data class representing a user of the server
+ */
+data class User(val email: String, val password: String)
+
+/**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
  * UIDs: u1461344, u1497967, u1430381
  * Course: CS4530 - Drawing App: Phase 2
@@ -34,12 +39,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val savedDrawings = repository.getAllSavedDrawings()
             actualDrawingList.value = savedDrawings
+
             val sharedDrawings = repository.getAllSharedDrawings()
             actualSharedDrawingList.value = sharedDrawings
+
+            val users = repository.getAllUsers()
+            actualUserList.value = users
         }
     }
 
-    // MODEL = Stores actual shared drawing list data (mutable)
+    // MODEL - Stores actual user authentication status (mutable)
+    private val actualUserAuthenticationStatus: MutableStateFlow<Boolean> =
+        MutableStateFlow(
+            false
+        )
+
+    // MODEL - Stores actual user list data (mutable)
+    private val actualUserList: MutableStateFlow<List<User>> =
+        MutableStateFlow(
+            listOf()
+        )
+
+    // MODEL - Stores actual shared drawing list data (mutable)
     private val actualSharedDrawingList: MutableStateFlow<List<DrawingItem>> =
         MutableStateFlow(
             listOf()
@@ -57,6 +78,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             DrawingItem("Default", Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888))
         )
 
+    // VM - Stores read-only user authentication status data that view can see (immutable)
+    val observableUserAuthenticationStatus = actualUserAuthenticationStatus as StateFlow<Boolean>
+
+    // VM - Stores read-only user list data that view can see (immutable)
+    val observableUserList = actualUserList as StateFlow<List<User>>
+
     // VM - Stores read-only shared drawing list data that view can see (immutable)
     val observableSharedDrawingList = actualSharedDrawingList as StateFlow<List<DrawingItem>>
 
@@ -65,6 +92,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // VM - Stores read-only clicked drawing data that view can see (immutable)
     val observableClickedDrawing = actualClickedDrawing as StateFlow<DrawingItem>
+
+    /**
+     * Function to add a user to the list
+     *
+     * @param email - user email
+     * @param password - user password
+     */
+    fun addUser(email: String, password: String){
+        viewModelScope.launch{
+            val newUser = User(email, password)
+            repository.insertUser(newUser)
+            actualUserList.update{ list -> list + newUser }
+        }
+    }
 
     /**
      * Function to add a shared drawing to the list
@@ -133,6 +174,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateClickedDrawing(clickedDrawing: DrawingItem) {
         actualClickedDrawing.update {
             clickedDrawing
+        }
+    }
+
+    /**
+     * Function to update the server authentication status of the user upon sign-up/log-in
+     */
+    fun updateUserAuthenticationStatus(){
+        actualUserAuthenticationStatus.update {
+            true
         }
     }
 }

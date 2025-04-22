@@ -20,14 +20,20 @@ interface DrawingDao {
     suspend fun getAllSavedDrawings(): List<DrawingEntity>
 
     @Insert
+    suspend fun insertDrawing(drawing: DrawingEntity): Long
+
+    @Delete
+    suspend fun deleteDrawing(drawing: DrawingEntity)
+
+    @Insert
     suspend fun insertSharedDrawing(drawing : SharedDrawingEntity): Long
 
     @Query("SELECT * FROM sharedDrawings ORDER BY name DESC")
     suspend fun getAllSharedDrawings(): List<SharedDrawingEntity>
 
-    @Insert
-    suspend fun insertDrawing(drawing: DrawingEntity): Long
+    @Query("SELECT * FROM users ORDER BY email DESC")
+    suspend fun getAllUsers(): List<UserEntity>
 
-    @Delete
-    suspend fun deleteDrawing(drawing: DrawingEntity)
+    @Insert
+    suspend fun insertUser(user: UserEntity): Long
 }

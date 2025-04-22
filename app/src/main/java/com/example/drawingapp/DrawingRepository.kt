@@ -20,15 +20,36 @@ import java.io.FileOutputStream
  */
 class DrawingRepository(private val drawingDao: DrawingDao, private val context: Context) {
     /**
+     * Suspend function to get list of all users
+     *
+     * return - list of users
+     */
+    suspend fun getAllUsers(): List<User> {
+        val users = drawingDao.getAllUsers()
+        return users.mapNotNull { user ->
+            User(user.email, user.password)
+        }
+    }
+
+    /**
+     * Suspend function to insert user information into database
+     *
+     * @param user - user to insert
+     */
+    suspend fun insertUser(user: User): Long {
+        return drawingDao.insertUser(UserEntity(email = user.email, password = user.password))
+    }
+
+    /**
      * Suspend function to get list of all shared DrawingItems from files
      *
      * return - list of shared DrawingItems
      */
     suspend fun getAllSharedDrawings(): List<DrawingItem> {
-        val entities = drawingDao.getAllSharedDrawings()
-        return entities.mapNotNull { entity ->
-            var bitmap = loadBitmapFromFile(entity.filePath)
-            DrawingItem(entity.name, bitmap)
+        val sharedDrawings = drawingDao.getAllSharedDrawings()
+        return sharedDrawings.mapNotNull { sharedDrawing ->
+            var bitmap = loadBitmapFromFile(sharedDrawing.filePath)
+            DrawingItem(sharedDrawing.name, bitmap)
         }
     }
 
