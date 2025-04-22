@@ -233,4 +233,28 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <Button
+        android:id="@+id/greyscaleButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Greyscale"
+        tools:layout_editor_absoluteX="150dp"
+        tools:layout_editor_absoluteY="782dp" />
+
+    <Button
+        android:id="@+id/invertButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Invert Color"
+        tools:layout_editor_absoluteX="264dp"
+        tools:layout_editor_absoluteY="782dp" />
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Canvas Wide Effects"
+        tools:layout_editor_absoluteX="16dp"
+        tools:layout_editor_absoluteY="798dp" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
