@@ -25,3 +25,10 @@ data class SharedDrawingEntity(
     val name: String,
     val filePath: String
 )
+
+@Entity(tableName = "users")
+data class UserEntity(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val email: String,
+    val password: String
+)

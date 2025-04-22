@@ -1,5 +1,6 @@
 package com.example.drawingapp
 
+import android.app.AlertDialog
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -9,6 +10,7 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -70,8 +72,8 @@ class DrawingListFragment : Fragment() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
 
             setContent {
+                // White ripple effect source for buttons
                 val interactionSource = remember { MutableInteractionSource() }
-
                 val whiteRippleTheme = object : RippleTheme {
                     @Composable
                     override fun defaultColor(): Color = Color.White
@@ -84,6 +86,10 @@ class DrawingListFragment : Fragment() {
                         hoveredAlpha = 0.3f
                     )
                 }
+
+                // User authentication status
+                val userAuthentication =
+                    mainActivity?.viewModel?.observableUserAuthenticationStatus?.collectAsState()?.value
 
                 Box {
                     // "New" Button
@@ -159,9 +165,25 @@ class DrawingListFragment : Fragment() {
                                             mainActivity.viewModel.removeDrawing(drawingItem)
                                         },
                                         onShareClick = { _ ->
-                                            mainActivity.viewModel.addSharedDrawing(drawingItem.name, drawingItem.drawing)
-                                            // Navigate to CommunityDrawingListFragment
-                                            findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
+                                            if(!userAuthentication!!){
+                                                val builder = AlertDialog.Builder(context)
+                                                builder.setTitle("Log In")
+                                                    .setMessage("You must be logged in to share drawings, navigate to log-in page?")
+                                                    .setCancelable(false)
+                                                    .setPositiveButton("Yes") { _, _ ->
+                                                        // Navigate to CommunityDrawingListFragment
+                                                        findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
+                                                    }
+                                                    .setNeutralButton("Cancel") { dialog, _ ->
+                                                        dialog.dismiss()
+                                                    }
+                                                val alert = builder.create()
+                                                alert.show()
+                                            }else{
+                                                mainActivity.viewModel.addSharedDrawing(drawingItem.name, drawingItem.drawing)
+                                                // Navigate to CommunityDrawingListFragment
+                                                findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
+                                            }
                                         })
                                 }
                             }
