@@ -23,8 +23,6 @@ class MainActivity : AppCompatActivity() {
     private val activityMainBinding: ActivityMainBinding by lazy {
         ActivityMainBinding.inflate(layoutInflater)
     }
-    // Boolean representing whether the user is authenticated in the community server
-    var serverAuthentication = false
 
     // Get instance of VM
     val viewModel: MainViewModel by viewModels()
