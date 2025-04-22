@@ -16,6 +16,11 @@ import androidx.appcompat.widget.AppCompatImageView
  */
 class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     AppCompatImageView(context, attrs) {
+
+    // JNI function declarations
+    private external fun toGreyscale(bitmap: Bitmap?)
+    private external fun invertColors(bitmap: Bitmap?)
+
     // Boolean representing if draw square button is toggled
     private var drawRectangle: Boolean = false
 
@@ -59,7 +64,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     private var drawingSavedTitle: String? = null
 
     init {
-        brush.color = Color.BLACK
+        brush.color = Color.parseColor("#010101") // invert color workaround
         brush.strokeWidth = 10f
         brush.isAntiAlias = true
         brush.style = Paint.Style.STROKE
@@ -181,6 +186,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
             invalidate()
         }
         return true
+
     }
 
     /**
@@ -287,5 +293,23 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
         bitmap = savedDrawing
         canvasEdited = false
         drawingSavedTitle = savedDrawingTitle
+    }
+
+    fun bitmapToGreyscale(){
+        // Load .cpp library from cmake
+        System.loadLibrary("native-lib")
+        path.reset()
+        toGreyscale(bitmap)
+        invalidate()
+        canvasEdited = true
+    }
+
+    fun bitmapInvertColors(){
+        // Load .cpp library from cmake
+        System.loadLibrary("native-lib")
+        path.reset()
+        invertColors(bitmap)
+        invalidate()
+        canvasEdited = true
     }
 }

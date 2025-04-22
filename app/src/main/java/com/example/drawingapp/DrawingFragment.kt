@@ -31,10 +31,6 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
     // VM to hold brush properties
     // private val drawingViewModel: DrawingViewModel by viewModels()
 
-    // JNI function declarations
-    private external fun toGreyscale(bitmap: Bitmap?)
-    private external fun invertColors(bitmap: Bitmap?)
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -44,9 +40,6 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
 
         // Get inflated fragment view binding
         val drawingBinding = FragmentDrawingBinding.inflate(inflater, container, false)
-
-        // Load .cpp library from cmake
-        System.loadLibrary("native-lib")
 
         if (drawingBinding.canvas.getCanvasSaved() == null) {
             // Coroutine to update currently clicked drawing
@@ -259,10 +252,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
 
         // JNI method additions
         drawingBinding.greyscaleButton.setOnClickListener{
-            toGreyscale(drawingBinding.canvas.getBitMap())
+            drawingBinding.canvas.bitmapToGreyscale()
         }
         drawingBinding.invertButton.setOnClickListener{
-            invertColors(drawingBinding.canvas.getBitMap())
+            drawingBinding.canvas.bitmapInvertColors()
         }
 
         // Inflate the layout for this fragment

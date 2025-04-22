@@ -135,9 +135,9 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_marginLeft="5dp"
-                    android:backgroundTint="#000000"
-                    android:shadowColor="#000000"
-                    app:rippleColor="#FFFFFFFF" />
+                    android:backgroundTint="#010101"
+                    android:shadowColor="#010101"
+                    app:rippleColor="#FFFFFFFA" />
             </androidx.gridlayout.widget.GridLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -233,28 +233,43 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <Button
-        android:id="@+id/greyscaleButton"
-        android:layout_width="wrap_content"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/effectsLayout"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Greyscale"
-        tools:layout_editor_absoluteX="150dp"
-        tools:layout_editor_absoluteY="782dp" />
-
-    <Button
-        android:id="@+id/invertButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Invert Color"
-        tools:layout_editor_absoluteX="264dp"
-        tools:layout_editor_absoluteY="782dp" />
+        android:padding="8dp"
+        android:background="#CCCCCC"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
     <TextView
         android:id="@+id/textView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Canvas Wide Effects"
-        tools:layout_editor_absoluteX="16dp"
-        tools:layout_editor_absoluteY="798dp" />
+        android:textColor="#000"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+
+    <Button
+        android:id="@+id/greyscaleButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Greyscale"
+        app:layout_constraintBaseline_toBaselineOf="@id/textView"
+        app:layout_constraintStart_toEndOf="@id/textView"
+        android:layout_marginStart="16dp"/>
+
+    <Button
+        android:id="@+id/invertButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Invert Color"
+        app:layout_constraintBaseline_toBaselineOf="@id/textView"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
