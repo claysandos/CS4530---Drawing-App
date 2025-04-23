@@ -98,4 +98,14 @@ dependencies {
     implementation("androidx.room:room-common:2.5.0")
     implementation("androidx.room:room-ktx:2.5.0")
     ksp("androidx.room:room-compiler:2.5.0")
+
+    // Ktor Client
+    implementation("io.ktor:ktor-client-core:2.3.5")
+    implementation("io.ktor:ktor-client-android:2.3.5")
+    implementation("io.ktor:ktor-client-content-negotiation:2.3.5")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.5")
+    implementation("io.ktor:ktor-http:2.3.5")
+
+    // Serialization JSON
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")
 }

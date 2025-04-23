@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.drawingapp.data.RemoteDrawingRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -32,6 +33,10 @@ data class User(val email: String, val password: String)
  */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: DrawingRepository
+    private val remoteRepo = RemoteDrawingRepo()
+
+    private val _remoteList = MutableStateFlow<List<DrawingItem>>(emptyList())
+    val remoteList: StateFlow<List<DrawingItem>> = _remoteList
 
     init {
         val dao = DrawingDatabase.getDatabase(application).drawingDao()
@@ -185,4 +190,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             true
         }
     }
+
+    fun refreshRemoteList() = viewModelScope.launch {
+        val metas = remoteRepo.list()
+        val items = metas.map { meta ->
+            DrawingItem(meta.name, remoteRepo.download(meta.id))
+        }
+        _remoteList.value = items
+    }
+
+    /** Upload to server, then refresh if successful */
+    fun shareToServer(item: DrawingItem) = viewModelScope.launch {
+        if (remoteRepo.upload(item.name, item.drawing!!)) {
+            refreshRemoteList()
+        }
+    }
+
 }
