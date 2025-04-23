@@ -15,7 +15,7 @@ import androidx.room.RoomDatabase
  * - Declare the database and its getter
  * - Initialize the DAO
  */
-@Database(entities = [DrawingEntity::class, SharedDrawingEntity::class, UserEntity::class], version = 1, exportSchema = false)
+@Database(entities = [DrawingEntity::class, SharedDrawingEntity::class, UserEntity::class], version = 2, exportSchema = false)
 abstract class DrawingDatabase : RoomDatabase() {
     abstract fun drawingDao(): DrawingDao
 
@@ -26,16 +26,16 @@ abstract class DrawingDatabase : RoomDatabase() {
         /**
          * Function to get the drawing database
          */
-        fun getDatabase(context: Context): DrawingDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
+        fun getDatabase(context: Context): DrawingDatabase =
+            INSTANCE ?: synchronized(this) {
+                Room.databaseBuilder(
                     context.applicationContext,
                     DrawingDatabase::class.java,
                     "drawing_database"
-                ).allowMainThreadQueries().build()
-                INSTANCE = instance
-                instance
+                )
+                .fallbackToDestructiveMigration()
+                .build()
+                .also { INSTANCE = it }
             }
-        }
     }
 }

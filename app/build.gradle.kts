@@ -68,6 +68,7 @@ dependencies {
     implementation(libs.androidx.gridlayout)
     implementation(libs.androidx.ui.android)
     implementation(libs.androidx.ui.test.junit4.android)
+    implementation(libs.androidx.runtime.saved.instance.state)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

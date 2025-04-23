@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="250dp">
+    android:layout_height="wrap_content">
 
-    <!-- Preview Image (square placeholder) -->
+
     <androidx.cardview.widget.CardView
         android:id="@+id/drawingView"
         android:layout_width="190dp"
-        android:layout_height="240dp"
+        android:layout_height="wrap_content"
         app:cardBackgroundColor="#B2B1B1"
         app:cardCornerRadius="20dp"
         app:cardElevation="0dp"
@@ -19,21 +19,16 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="190dp"
-            android:layout_height="240dp">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
             <ImageView
                 android:id="@+id/previewImage"
                 android:layout_width="160dp"
                 android:layout_height="160dp"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="15dp"
-                android:adjustViewBounds="true"
+                android:layout_margin="15dp"
                 android:background="#FFFFFF"
-                android:foregroundGravity="center_vertical|center_horizontal"
                 android:scaleType="centerCrop"
-                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -42,23 +37,25 @@
                 android:layout_width="150dp"
                 android:layout_height="20dp"
                 android:layout_marginStart="15dp"
-                android:layout_marginEnd="15dp"
-                android:foregroundGravity="center_vertical|center_horizontal"
-                android:gravity="center_horizontal|center_vertical"
+                android:gravity="center"
                 android:text="Name"
-                android:textColor="#000000"
-                app:layout_constraintEnd_toEndOf="parent"
+                android:textColor="#000"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/previewImage" />
+                app:layout_constraintTop_toBottomOf="@id/previewImage" />
+
+
+            <Button
+                android:id="@+id/importButton"
+                android:layout_width="150dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="15dp"
+                android:layout_marginTop="4dp"
+                android:backgroundTint="#B70202"
+                android:text="Import"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/nameText"
+                app:rippleColor="#FFFFFF" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
-
-    <!-- Horizontal layout containing the options button and drawing name -->
-
-
-    <!-- Options Button -->
-
-    <!-- Drawing Name -->
-
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -164,7 +164,7 @@ class DrawingListFragment : Fragment() {
                                         onDeleteClick = { _ ->
                                             mainActivity.viewModel.removeDrawing(drawingItem)
                                         },
-                                        onShareClick = { _ ->
+                                        onShareClick = { item ->
                                             if(!userAuthentication!!){
                                                 val builder = AlertDialog.Builder(context)
                                                 builder.setTitle("Log In")
@@ -172,6 +172,7 @@ class DrawingListFragment : Fragment() {
                                                     .setCancelable(false)
                                                     .setPositiveButton("Yes") { _, _ ->
                                                         // Navigate to CommunityDrawingListFragment
+                                                        mainActivity.viewModel.shareToServer(item)
                                                         findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
                                                     }
                                                     .setNeutralButton("Cancel") { dialog, _ ->
@@ -180,9 +181,11 @@ class DrawingListFragment : Fragment() {
                                                 val alert = builder.create()
                                                 alert.show()
                                             }else{
-                                                mainActivity.viewModel.addSharedDrawing(drawingItem.name, drawingItem.drawing)
-                                                // Navigate to CommunityDrawingListFragment
-                                                findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
+                                                mainActivity.viewModel.shareToServer(item)
+                                                Toast.makeText(context, "Uploaded to community!", Toast.LENGTH_SHORT).show()
+                                                mainActivity.viewModel.addSharedDrawing(item.name, item.drawing)
+                                                findNavController()
+                                                    .navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
                                             }
                                         })
                                 }

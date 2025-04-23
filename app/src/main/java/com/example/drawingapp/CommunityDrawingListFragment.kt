@@ -1,10 +1,12 @@
 package com.example.drawingapp
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -29,10 +31,12 @@ import androidx.compose.material.ripple.RippleTheme
 import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.savedinstancestate.savedInstanceState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
@@ -44,7 +48,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import java.time.Instant
 
 /**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
@@ -58,6 +64,8 @@ import androidx.navigation.fragment.findNavController
  * - Navigate to DrawingListFragment on "Local Drawings" button click
  */
 class CommunityDrawingListFragment : Fragment() {
+    private val viewModel: MainViewModel by viewModels({ requireActivity() })
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -66,6 +74,8 @@ class CommunityDrawingListFragment : Fragment() {
         val mainActivity = activity as? MainActivity
         // ComposeView to display composable list in the fragment
         val composeView = ComposeView(requireContext())
+
+
 
         composeView.apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -89,6 +99,18 @@ class CommunityDrawingListFragment : Fragment() {
                 // User authentication status
                 val userAuthentication =
                     mainActivity?.viewModel?.observableUserAuthenticationStatus?.collectAsState()?.value
+
+                val isAuthenticated: Boolean =
+                    mainActivity?.viewModel
+                        ?.observableUserAuthenticationStatus
+                        ?.collectAsState()
+                        ?.value ?: false
+
+                LaunchedEffect(isAuthenticated){
+                    if (isAuthenticated) {
+                        mainActivity?.viewModel?.refreshRemoteList()
+                    }
+                }
 
                 // Authenticate User in Community Server
                 Box {
@@ -256,7 +278,7 @@ class CommunityDrawingListFragment : Fragment() {
                                 mainActivity.viewModel.observableSharedDrawingList.collectAsState().value.toMutableStateList()
 
                             // Drawings List
-                            if (!allSharedDrawings.isEmpty()) {
+                            if (allSharedDrawings.isEmpty()) {
                                 LazyColumn(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                     modifier = Modifier
@@ -265,8 +287,46 @@ class CommunityDrawingListFragment : Fragment() {
                                 ) {
                                     itemsIndexed(
                                         items = allSharedDrawings,
-                                        key = { _, item -> item.hashCode() }) { _, drawingItem ->
-                                        SharedDrawingItemRow(drawingItem = drawingItem)
+                                        key = { _, d -> d.hashCode() }) { _, d ->
+                                        SharedDrawingItemRow(drawingItem = d, showImport = false)
+                                    }
+                                }
+                            }
+
+                            if (allSharedDrawings.isNotEmpty()){
+                                Text(
+                                    "Community uploads",
+                                    modifier = Modifier
+                                        .align(Alignment.Center)
+                                        .padding(top = 12.dp)
+                                )
+
+                                LazyColumn(
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier
+                                        .testTag("RemoteComposeList")
+                                        .align(Alignment.Center)
+                                        .padding(top = 32.dp)
+                                ) {
+                                    itemsIndexed(allSharedDrawings,
+                                        key = { _, d -> d.hashCode() }
+                                    ) { _, d ->
+                                        SharedDrawingItemRow(
+                                            drawingItem   = d,
+                                            showImport = true,
+                                            onImportClick = {
+                                                Log.d("IMPORT", "clicked ${d.name}")
+                                                mainActivity.viewModel.importRemoteToLocal(d)
+                                                Toast.makeText(
+                                                    context,
+                                                    "Imported!",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                findNavController().navigate(
+                                                    R.id.action_communityDrawingListFragment_to_drawingListFragment
+                                                )
+                                            }
+                                        )
                                     }
                                 }
                             }
@@ -276,32 +336,45 @@ class CommunityDrawingListFragment : Fragment() {
             }
         }
         // Inflate composable list in fragment
+
         return composeView
     }
 }
 
 @Composable
 fun SharedDrawingItemRow(
-    drawingItem: DrawingItem, modifier: Modifier = Modifier
+    drawingItem: DrawingItem,
+    showImport: Boolean = false,
+    onImportClick: () -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
-    // Use AndroidView to inflate the XML layout
     AndroidView(
-        factory = { context ->
-            // Inflate the XML layout
-            val view = LayoutInflater.from(context)
-                .inflate(R.layout.shared_drawing, null) as ConstraintLayout
+        modifier = modifier.testTag("row_${drawingItem.name}"),
+        factory = { ctx ->
+            /* inflate */
+            (LayoutInflater.from(ctx)
+                .inflate(R.layout.shared_drawing, null) as ConstraintLayout).apply {
 
-            // Get views in XML layout
-            val drawingName = view.findViewById<TextView>(R.id.nameText)
-            val drawingImage = view.findViewById<ImageView>(R.id.previewImage)
+                findViewById<TextView>(R.id.nameText).text = drawingItem.name
+                findViewById<ImageView>(R.id.previewImage)
+                    .setImageBitmap(drawingItem.drawing)
 
-            // Set view content
-            drawingName.text = drawingItem.name
-            drawingImage.setImageBitmap(drawingItem.drawing)
-
-            view // Return the inflated view
+                findViewById<Button>(R.id.importButton).apply {
+                    visibility = if (showImport) View.VISIBLE else View.GONE
+                    setOnClickListener { onImportClick() }
+                }
+            }
         },
-        modifier = modifier
-            .testTag("tag_" + drawingItem.name)
+        /** invalidate the view */
+        update = { view ->
+            view.findViewById<TextView>(R.id.nameText).text = drawingItem.name
+            view.findViewById<ImageView>(R.id.previewImage)
+                .setImageBitmap(drawingItem.drawing)
+
+            view.findViewById<Button>(R.id.importButton).apply {
+                visibility = if (showImport) View.VISIBLE else View.GONE
+                setOnClickListener { onImportClick() }
+            }
+        }
     )
 }

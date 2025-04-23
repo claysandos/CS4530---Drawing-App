@@ -2,6 +2,7 @@ package com.example.drawingapp
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.drawingapp.data.RemoteDrawingRepo
@@ -193,10 +194,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshRemoteList() = viewModelScope.launch {
         val metas = remoteRepo.list()
+        Log.d("COMM", "server returned ${metas.size} images")
         val items = metas.map { meta ->
             DrawingItem(meta.name, remoteRepo.download(meta.id))
         }
         _remoteList.value = items
+        Log.d("COMM","remoteList size now = ${items.size}")
     }
 
     /** Upload to server, then refresh if successful */
@@ -204,6 +207,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (remoteRepo.upload(item.name, item.drawing!!)) {
             refreshRemoteList()
         }
+    }
+
+    /** Import from remote to local */
+    fun importRemoteToLocal(item: DrawingItem) = viewModelScope.launch {
+        addDrawing(item.name, item.drawing)
+        Log.d("IMPORT", "VM: adding ${item.name}")
     }
 
 }
