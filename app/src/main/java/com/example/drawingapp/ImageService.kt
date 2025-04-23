@@ -14,6 +14,11 @@ import kotlinx.serialization.Serializable
 import java.io.ByteArrayOutputStream
 
 /**
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 2
+ * Date: April 23, 2025
+ *
  * A singleton service that handles uploading and downloading
  * images via Ktor using the Android engine.
  */
