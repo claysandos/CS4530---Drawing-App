@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.ksp)
+    id("com.google.devtools.ksp") version "1.9.24-1.0.20"
 }
 
 android {
@@ -16,6 +16,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
         externalNativeBuild {
             cmake {
                 cppFlags += ""
@@ -32,23 +33,29 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     kotlinOptions {
         jvmTarget = "11"
     }
-    buildFeatures{
+
+    buildFeatures {
         viewBinding = true
         compose = true
     }
+
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.14"
     }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -69,11 +76,8 @@ dependencies {
     implementation(libs.androidx.ui.android)
     implementation(libs.androidx.ui.test.junit4.android)
     implementation(libs.androidx.runtime.saved.instance.state)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
+    implementation(libs.firebase.crashlytics.buildtools)
     implementation("androidx.core:core-splashscreen:1.0.1")
-    testImplementation("androidx.arch.core:core-testing:2.2.0")
 
     // Compose
     implementation(platform("androidx.compose:compose-bom:2023.01.00"))
@@ -81,18 +85,22 @@ dependencies {
     implementation("androidx.compose.material:material")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
-    // Compose testing dependencies
+    // Compose testing
     androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.3.3")
     debugImplementation("androidx.compose.ui:ui-test-manifest:1.3.3")
 
-    // Nav Graph
+    // Navigation
     implementation("androidx.navigation:navigation-fragment-ktx:2.6.0")
     implementation("androidx.navigation:navigation-ui-ktx:2.6.0")
 
-    // Espresso Testing dependencies
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+    // JUnit & Android Test
+    testImplementation(libs.junit)
+    testImplementation("androidx.arch.core:core-testing:2.2.0")
+
+    // ✅ FIX: Use consistent versions
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.0")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
-    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test:runner:1.5.0")
     androidTestImplementation("androidx.test:rules:1.5.0")
 
     // Room
@@ -107,6 +115,6 @@ dependencies {
     implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.5")
     implementation("io.ktor:ktor-http:2.3.5")
 
-    // Serialization JSON
+    // JSON serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")
 }
