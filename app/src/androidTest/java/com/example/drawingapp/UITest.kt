@@ -3,6 +3,7 @@ package com.example.drawingapp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.GeneralLocation
 import androidx.test.espresso.action.GeneralSwipeAction
@@ -18,6 +19,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.rule.ActivityTestRule
 import org.junit.Rule
 import org.junit.Test
+import java.util.Random
 
 /**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
@@ -64,6 +66,24 @@ class UITest {
     }
 
     @Test
+    fun splashFragmentBrowseCommunityNavigation() {
+        // Click "Browse Community Drawings" button
+        onView(withId(R.id.browseCommunityDrawing)).perform(click())
+        // Check that fragment title displays "Shared Drawings" fragment title on navigation to CommunityDrawingListFragment
+        onView(withId(R.id.fragmentTitle)).check(matches(withText("Shared Drawings")))
+    }
+
+    @Test
+    fun communityDrawingListFragmentLocalNavigation() {
+        // Click "Browse Community Drawings" button
+        onView(withId(R.id.browseCommunityDrawing)).perform(click())
+        // Click "Local Drawings" button
+        rule.onNodeWithTag("BackToLocalDrawingsButton").performClick()
+        // Check that fragment title displays "Drawings" fragment title on navigation to DrawingListFragment
+        onView(withId(R.id.fragmentTitle)).check(matches(withText("Drawings")))
+    }
+
+    @Test
     fun drawingFragmentBackNavigation() {
         // Click "New Drawing" button to navigate to DrawingFragment
         onView(withId(R.id.newLocalDrawing)).perform(click())
@@ -71,6 +91,16 @@ class UITest {
         onView(withId(R.id.backButton)).perform(click())
         // Check that fragment title displays "Drawings" fragment title on navigation to DrawingListFragment
         onView(withId(R.id.fragmentTitle)).check(matches(withText("Drawings")))
+    }
+
+    @Test
+    fun drawingListFragmentCommunityNavigation() {
+        // Click "Browse Drawings" button to navigate to DrawingListFragment
+        onView(withId(R.id.browseLocalDrawing)).perform(click())
+        // Click "Community Drawings" button
+        rule.onNodeWithTag("NavigateToCommunityDrawingsButton").performClick()
+        // Check that fragment title displays "Shared Drawings" fragment title on navigation to CommunityDrawingListFragment
+        onView(withId(R.id.fragmentTitle)).check(matches(withText("Shared Drawings")))
     }
 
     @Test
@@ -194,5 +224,41 @@ class UITest {
 
         // Delete drawing after test
         onView(withId(R.id.deleteButton)).perform(click())
+    }
+
+    /**
+     * User Authentication Tests
+     */
+    @Test
+    fun signUp() {
+        // Click "Browse Community Drawings" button to navigate to DrawingListFragment
+        onView(withId(R.id.browseCommunityDrawing)).perform(click())
+
+        // Random number for test email/password
+        val randomNum = Random()
+
+        // Set email
+        rule.onNodeWithTag("EmailField").performTextInput("test${randomNum}")
+        // Set password
+        rule.onNodeWithTag("PasswordField").performTextInput("test${randomNum}")
+        // Click "Sign Up" button to sign up for an account
+        rule.onNodeWithTag("SignUpButton").performClick()
+        // Check if shared drawing list is now displayed
+        rule.onNodeWithTag("SharedComposeList").assertExists()
+    }
+
+    @Test
+    fun logIn() {
+        // Click "Browse Community Drawings" button to navigate to DrawingListFragment
+        onView(withId(R.id.browseCommunityDrawing)).perform(click())
+
+        // Set email
+        rule.onNodeWithTag("EmailField").performTextInput("test@gmail.com")
+        // Set password
+        rule.onNodeWithTag("PasswordField").performTextInput("test")
+        // Click "Log In" button to sign up for an account
+        rule.onNodeWithTag("LogInButton").performClick()
+        // Check if shared drawing list is now displayed
+        rule.onNodeWithTag("SharedComposeList").assertExists()
     }
 }

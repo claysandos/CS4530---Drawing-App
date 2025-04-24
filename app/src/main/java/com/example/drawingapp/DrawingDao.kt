@@ -26,7 +26,7 @@ interface DrawingDao {
     suspend fun deleteDrawing(drawing: DrawingEntity)
 
     @Insert
-    suspend fun insertSharedDrawing(drawing : SharedDrawingEntity): Long
+    suspend fun insertSharedDrawing(drawing: SharedDrawingEntity): Long
 
     @Query("SELECT * FROM sharedDrawings ORDER BY name DESC")
     suspend fun getAllSharedDrawings(): List<SharedDrawingEntity>

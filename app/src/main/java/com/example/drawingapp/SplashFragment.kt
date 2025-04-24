@@ -17,6 +17,7 @@ import com.example.drawingapp.databinding.FragmentSplashBinding
  * SplashFragment class to:
  * - Display "Splash" screen on first load
  * - Navigate to DrawingListFragment on "Browse Drawings" button click
+ * - Navigate to CommunityDrawingListFragment on "Browse Community Drawings" button click
  * - Navigate to DrawingFragment on "New Drawing" button click
  */
 class SplashFragment : Fragment(R.layout.fragment_splash) {
@@ -38,9 +39,9 @@ class SplashFragment : Fragment(R.layout.fragment_splash) {
             // Navigate to DrawingFragment
             findNavController().navigate(R.id.action_splashFragment_to_drawingFragment)
         }
-        
-        // "Browse Community Drawing" button listener to navigate to CommunityDrawingListFragment
-        splashBinding.browseCommunityDrawing.setOnClickListener{
+
+        // "Browse Community Drawings" button listener to navigate to CommunityDrawingListFragment
+        splashBinding.browseCommunityDrawing.setOnClickListener {
             // Navigate to CommunityDrawingListFragment
             findNavController().navigate(R.id.action_splashFragment_to_communityDrawingListFragment)
         }

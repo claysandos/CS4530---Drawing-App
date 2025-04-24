@@ -16,7 +16,7 @@ import com.example.drawingapp.databinding.ActivityMainBinding
  * MainActivity of the drawing app to:
  * - Display animated splash screen on first load
  * - Navigate to SplashFragment on first load
- * - Hold the VM to access all saved drawings data from database for DrawingListFragment composable list
+ * - Hold the VM to access all data from database
  * - Navigate between fragments and set the current fragment title using navigation graph
  */
 class MainActivity : AppCompatActivity() {

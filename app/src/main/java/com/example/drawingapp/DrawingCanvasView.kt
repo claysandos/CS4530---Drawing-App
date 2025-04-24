@@ -12,7 +12,7 @@ import androidx.appcompat.widget.AppCompatImageView
  * Course: CS4530 - Drawing App: Phase 2
  * Date: March 28, 2025
  *
- * Custom ImageView class to display saved drawing (if applicable) and handle drawing functionality
+ * Custom ImageView class to display drawing to edit (if applicable) and handle drawing functionality
  */
 class DrawingCanvasView(context: Context, attrs: AttributeSet) :
     AppCompatImageView(context, attrs) {
@@ -295,7 +295,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
         drawingSavedTitle = savedDrawingTitle
     }
 
-    fun bitmapToGreyscale(){
+    fun bitmapToGreyscale() {
         // Load .cpp library from cmake
         System.loadLibrary("native-lib")
         path.reset()
@@ -304,7 +304,7 @@ class DrawingCanvasView(context: Context, attrs: AttributeSet) :
         canvasEdited = true
     }
 
-    fun bitmapInvertColors(){
+    fun bitmapInvertColors() {
         // Load .cpp library from cmake
         System.loadLibrary("native-lib")
         path.reset()

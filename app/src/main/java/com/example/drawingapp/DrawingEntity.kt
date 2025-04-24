@@ -11,6 +11,7 @@ import androidx.room.PrimaryKey
  *
  * DrawingEntity class representing a SavedDrawingItem in the database
  * SharedDrawingEntity class representing a shared DrawingItem in the database
+ * UserEntity class representing a User in the database
  */
 @Entity(tableName = "drawings")
 data class DrawingEntity(

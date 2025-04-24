@@ -36,7 +36,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.savedinstancestate.savedInstanceState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
@@ -50,7 +49,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import java.time.Instant
 
 /**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
@@ -59,8 +57,8 @@ import java.time.Instant
  * Date: April 21, 2025
  *
  * CommunityDrawingListFragment class to:
- * - Sign up and log users into Community Drawings server
- * - Display composable drawing list for Community Drawings
+ * - Sign up and log users into app account
+ * - Display composable drawing list for Community Drawings upon log-in/sign-up
  * - Navigate to DrawingListFragment on "Local Drawings" button click
  */
 class CommunityDrawingListFragment : Fragment() {
@@ -74,8 +72,6 @@ class CommunityDrawingListFragment : Fragment() {
         val mainActivity = activity as? MainActivity
         // ComposeView to display composable list in the fragment
         val composeView = ComposeView(requireContext())
-
-
 
         composeView.apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -106,7 +102,7 @@ class CommunityDrawingListFragment : Fragment() {
                         ?.collectAsState()
                         ?.value ?: false
 
-                LaunchedEffect(isAuthenticated){
+                LaunchedEffect(isAuthenticated) {
                     if (isAuthenticated) {
                         mainActivity?.viewModel?.refreshRemoteList()
                     }
@@ -127,7 +123,7 @@ class CommunityDrawingListFragment : Fragment() {
                             ),
                             shape = CircleShape,
                             modifier = Modifier
-                                .testTag("NavigateToDrawingListButton")
+                                .testTag("BackToLocalDrawingsButton")
                                 .align(Alignment.TopStart)
                                 .padding(top = 3.dp)
                                 .size(150.dp, 42.dp)
@@ -206,7 +202,7 @@ class CommunityDrawingListFragment : Fragment() {
                                         ),
                                         shape = CircleShape,
                                         modifier = Modifier
-                                            .testTag("LogInButton")
+                                            .testTag("SignUpButton")
                                             .padding(top = 3.dp)
                                             .size(88.dp, 42.dp)
                                             .indication(
@@ -293,7 +289,7 @@ class CommunityDrawingListFragment : Fragment() {
                                 }
                             }
 
-                            if (allSharedDrawings.isNotEmpty()){
+                            if (allSharedDrawings.isNotEmpty()) {
                                 Text(
                                     "Community uploads",
                                     modifier = Modifier
@@ -312,7 +308,7 @@ class CommunityDrawingListFragment : Fragment() {
                                         key = { _, d -> d.hashCode() }
                                     ) { _, d ->
                                         SharedDrawingItemRow(
-                                            drawingItem   = d,
+                                            drawingItem = d,
                                             showImport = true,
                                             onImportClick = {
                                                 Log.d("IMPORT", "clicked ${d.name}")
@@ -336,7 +332,6 @@ class CommunityDrawingListFragment : Fragment() {
             }
         }
         // Inflate composable list in fragment
-
         return composeView
     }
 }
@@ -365,7 +360,7 @@ fun SharedDrawingItemRow(
                 }
             }
         },
-        /** invalidate the view */
+        // Invalidate the view
         update = { view ->
             view.findViewById<TextView>(R.id.nameText).text = drawingItem.name
             view.findViewById<ImageView>(R.id.previewImage)

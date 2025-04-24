@@ -28,8 +28,12 @@ data class User(val email: String, val password: String)
  * Date: March 28, 2025
  *
  * MainViewModel class to:
- * - Get drawings list data (model) that the view can see (view-model) from database
+ * - Get drawings list data (model) that the views can see (view-model) from database
  * - Add, remove, and replace drawings to/from drawings list
+ * - Get shared drawings list data (model) that the views can see (view-model) from database
+ * - Add shared drawings to shared drawings list
+ * - Get users list data (model) that the views can see (view-model) from database
+ * - Add users to users list
  * - Update currently clicked drawing to edit from drawings list
  */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -105,11 +109,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * @param email - user email
      * @param password - user password
      */
-    fun addUser(email: String, password: String){
-        viewModelScope.launch{
+    fun addUser(email: String, password: String) {
+        viewModelScope.launch {
             val newUser = User(email, password)
+
             repository.insertUser(newUser)
-            actualUserList.update{ list -> list + newUser }
+            actualUserList.update { list -> list + newUser }
         }
     }
 
@@ -119,11 +124,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * @param drawingName - name of new shared drawing
      * @param drawing - new shared drawing image
      */
-    fun addSharedDrawing(drawingName: String, drawing: Bitmap?){
-        viewModelScope.launch{
+    fun addSharedDrawing(drawingName: String, drawing: Bitmap?) {
+        viewModelScope.launch {
             val newSharedDrawing = DrawingItem(drawingName, drawing)
             repository.insertSharedDrawing(newSharedDrawing)
-            actualSharedDrawingList.update { list -> list + newSharedDrawing}
+            actualSharedDrawingList.update { list -> list + newSharedDrawing }
         }
     }
 
@@ -186,12 +191,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Function to update the server authentication status of the user upon sign-up/log-in
      */
-    fun updateUserAuthenticationStatus(){
+    fun updateUserAuthenticationStatus() {
         actualUserAuthenticationStatus.update {
             true
         }
     }
 
+    /**
+     * Function to refresh the remote list of images
+     */
     fun refreshRemoteList() = viewModelScope.launch {
         val metas = remoteRepo.list()
         Log.d("COMM", "server returned ${metas.size} images")
@@ -199,20 +207,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             DrawingItem(meta.name, remoteRepo.download(meta.id))
         }
         _remoteList.value = items
-        Log.d("COMM","remoteList size now = ${items.size}")
+        Log.d("COMM", "remoteList size now = ${items.size}")
     }
 
-    /** Upload to server, then refresh if successful */
+    /**
+     * Function to upload to server, then refresh if successful
+     *
+     * @param item - Drawing item to upload to server
+     */
     fun shareToServer(item: DrawingItem) = viewModelScope.launch {
         if (remoteRepo.upload(item.name, item.drawing!!)) {
             refreshRemoteList()
         }
     }
 
-    /** Import from remote to local */
+    /**
+     * Function to import from remote to local
+     *
+     * @param item - Drawing item to import
+     */
     fun importRemoteToLocal(item: DrawingItem) = viewModelScope.launch {
         addDrawing(item.name, item.drawing)
         Log.d("IMPORT", "VM: adding ${item.name}")
     }
-
 }

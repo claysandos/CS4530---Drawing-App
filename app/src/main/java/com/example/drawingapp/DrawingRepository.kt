@@ -16,6 +16,10 @@ import java.io.FileOutputStream
  * - Get all drawings from the DAO for Views to see
  * - Add drawings to the database using the DAO
  * - Delete drawings from the database using the DAO
+ * - Get all shared drawings from the DAO for Views to see
+ * - Add shared drawings to the database using the DAO
+ * - Get all users from the DAO for Views to see
+ * - Add users to the database using the DAO
  * - Save/load bitmaps to files
  */
 class DrawingRepository(private val drawingDao: DrawingDao, private val context: Context) {
@@ -61,7 +65,12 @@ class DrawingRepository(private val drawingDao: DrawingDao, private val context:
     suspend fun insertSharedDrawing(drawingItem: DrawingItem): Long {
         val fileName = "${drawingItem.name}_${System.currentTimeMillis()}.png"
         val filePath = saveBitmapToFile(drawingItem.drawing!!, fileName)
-        return drawingDao.insertSharedDrawing(SharedDrawingEntity(name = drawingItem.name, filePath = filePath))
+        return drawingDao.insertSharedDrawing(
+            SharedDrawingEntity(
+                name = drawingItem.name,
+                filePath = filePath
+            )
+        )
     }
 
     /**

@@ -15,7 +15,11 @@ import androidx.room.RoomDatabase
  * - Declare the database and its getter
  * - Initialize the DAO
  */
-@Database(entities = [DrawingEntity::class, SharedDrawingEntity::class, UserEntity::class], version = 2, exportSchema = false)
+@Database(
+    entities = [DrawingEntity::class, SharedDrawingEntity::class, UserEntity::class],
+    version = 2,
+    exportSchema = false
+)
 abstract class DrawingDatabase : RoomDatabase() {
     abstract fun drawingDao(): DrawingDao
 
@@ -33,9 +37,9 @@ abstract class DrawingDatabase : RoomDatabase() {
                     DrawingDatabase::class.java,
                     "drawing_database"
                 )
-                .fallbackToDestructiveMigration()
-                .build()
-                .also { INSTANCE = it }
+                    .fallbackToDestructiveMigration()
+                    .build()
+                    .also { INSTANCE = it }
             }
     }
 }

@@ -11,13 +11,10 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,8 +52,10 @@ import androidx.navigation.fragment.findNavController
  * DrawingListFragment class to:
  * - Display composable drawing list
  * - Navigate to DrawingFragment on "New" button click
- * - Load a saved drawing in Drawing Fragment on "Edit" button click
+ * - Navigate to CommunityDrawingFragment on "Community Drawings" button click
+ * - Load a saved drawing in DrawingFragment on "Edit" button click
  * - Remove a saved drawing on "Delete" button click
+ * - Share a saved drawing to the server on "Share Button" click
  */
 class DrawingListFragment : Fragment() {
     override fun onCreateView(
@@ -95,51 +94,51 @@ class DrawingListFragment : Fragment() {
                     // "New" Button
                     CompositionLocalProvider(LocalRippleTheme provides whiteRippleTheme) {
                         Button(
-                                onClick = {
-                                    // Navigate to DrawingFragment
-                                    findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    backgroundColor = Color(0xFFB70202), // Button background color
-                                    contentColor = Color.White  // Button text color
-                                ),
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .testTag("NewComposeButton")
-                                    .padding(top = 3.dp, bottom = 3.dp)
-                                    .align(Alignment.TopStart)
-                                    .size(88.dp, 42.dp) // Set the size for the circular button
-                                    .indication(interactionSource, rememberRipple(color = Color.White)),
-                                interactionSource = interactionSource
-                            )
-                            {
-                                Text("New")
-                            }
-
-                            Button(
-                                onClick = {
-                                    // Navigate to CommunityDrawingListFragment
-                                    findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    backgroundColor = Color(0xFFB70202), // Button background color
-                                    contentColor = Color.White  // Button text color
-                                ),
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .testTag("CommunityDrawingsButton")
-                                    .padding(top = 3.dp)
-                                    .align(Alignment.TopEnd)
-                                    .size(220.dp, 42.dp) // Set the size for the circular button
-                                    .indication(interactionSource, rememberRipple(color = Color.White)),
-                                interactionSource = interactionSource
-                            )
-                            {
-                                Text("Community Drawings")
-                            }
+                            onClick = {
+                                // Navigate to DrawingFragment
+                                findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                backgroundColor = Color(0xFFB70202), // Button background color
+                                contentColor = Color.White  // Button text color
+                            ),
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .testTag("NewComposeButton")
+                                .padding(top = 3.dp, bottom = 3.dp)
+                                .align(Alignment.TopStart)
+                                .size(88.dp, 42.dp) // Set the size for the circular button
+                                .indication(interactionSource, rememberRipple(color = Color.White)),
+                            interactionSource = interactionSource
+                        )
+                        {
+                            Text("New")
                         }
 
-                    Box(modifier = Modifier.padding(top = 50.dp, start = 130.dp)){
+                        Button(
+                            onClick = {
+                                // Navigate to CommunityDrawingListFragment
+                                findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                backgroundColor = Color(0xFFB70202), // Button background color
+                                contentColor = Color.White  // Button text color
+                            ),
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .testTag("NavigateToCommunityDrawingsButton")
+                                .padding(top = 3.dp)
+                                .align(Alignment.TopEnd)
+                                .size(220.dp, 42.dp) // Set the size for the circular button
+                                .indication(interactionSource, rememberRipple(color = Color.White)),
+                            interactionSource = interactionSource
+                        )
+                        {
+                            Text("Community Drawings")
+                        }
+                    }
+
+                    Box(modifier = Modifier.padding(top = 50.dp, start = 130.dp)) {
                         // Get all facts from the database through the VM
                         val allDrawings =
                             mainActivity?.viewModel?.observableDrawingList?.collectAsState()?.value?.toMutableStateList()
@@ -165,7 +164,7 @@ class DrawingListFragment : Fragment() {
                                             mainActivity.viewModel.removeDrawing(drawingItem)
                                         },
                                         onShareClick = { item ->
-                                            if(!userAuthentication!!){
+                                            if (!userAuthentication!!) {
                                                 val builder = AlertDialog.Builder(context)
                                                 builder.setTitle("Log In")
                                                     .setMessage("You must be logged in to share drawings, navigate to log-in page?")
@@ -180,10 +179,17 @@ class DrawingListFragment : Fragment() {
                                                     }
                                                 val alert = builder.create()
                                                 alert.show()
-                                            }else{
+                                            } else {
                                                 mainActivity.viewModel.shareToServer(item)
-                                                Toast.makeText(context, "Uploaded to community!", Toast.LENGTH_SHORT).show()
-                                                mainActivity.viewModel.addSharedDrawing(item.name, item.drawing)
+                                                Toast.makeText(
+                                                    context,
+                                                    "Uploaded to community!",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                mainActivity.viewModel.addSharedDrawing(
+                                                    item.name,
+                                                    item.drawing
+                                                )
                                                 findNavController()
                                                     .navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
                                             }
@@ -235,7 +241,7 @@ fun DrawingItemRow(
             }
 
             // "Share" button listener to log user in and share drawing to the community drawing list
-            shareButton.setOnClickListener{
+            shareButton.setOnClickListener {
                 // IF USER IS AUTHENTICATED
                 onShareClick(drawingItem)
             }

@@ -8,7 +8,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -28,9 +27,6 @@ import androidx.navigation.fragment.findNavController
  * - Handle save functionality
  */
 class DrawingFragment : Fragment(R.layout.fragment_drawing) {
-    // VM to hold brush properties
-    // private val drawingViewModel: DrawingViewModel by viewModels()
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -251,10 +247,10 @@ class DrawingFragment : Fragment(R.layout.fragment_drawing) {
         }
 
         // JNI method additions
-        drawingBinding.greyscaleButton.setOnClickListener{
+        drawingBinding.greyscaleButton.setOnClickListener {
             drawingBinding.canvas.bitmapToGreyscale()
         }
-        drawingBinding.invertButton.setOnClickListener{
+        drawingBinding.invertButton.setOnClickListener {
             drawingBinding.canvas.bitmapInvertColors()
         }
 
