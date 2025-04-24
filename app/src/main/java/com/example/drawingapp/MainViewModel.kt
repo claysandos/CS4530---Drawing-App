@@ -2,10 +2,9 @@ package com.example.drawingapp
 
 import android.app.Application
 import android.graphics.Bitmap
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.drawingapp.data.RemoteDrawingRepo
+import com.example.drawingapp.network.ApiClient
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -38,10 +37,12 @@ data class User(val email: String, val password: String)
  */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: DrawingRepository
-    private val remoteRepo = RemoteDrawingRepo()
 
-    private val _remoteList = MutableStateFlow<List<DrawingItem>>(emptyList())
-    val remoteList: StateFlow<List<DrawingItem>> = _remoteList
+    private val _remoteImages = MutableStateFlow<List<DrawingItem>>(emptyList())
+    val remoteImages: StateFlow<List<DrawingItem>> = _remoteImages
+
+    private val _isLoggedIn = MutableStateFlow(false)
+    val isLoggedIn: StateFlow<Boolean> = _isLoggedIn
 
     init {
         val dao = DrawingDatabase.getDatabase(application).drawingDao()
@@ -198,36 +199,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Function to refresh the remote list of images
+     * Logs in with given credentials and fetches remote drawings.
      */
-    fun refreshRemoteList() = viewModelScope.launch {
-        val metas = remoteRepo.list()
-        Log.d("COMM", "server returned ${metas.size} images")
-        val items = metas.map { meta ->
-            DrawingItem(meta.name, remoteRepo.download(meta.id))
-        }
-        _remoteList.value = items
-        Log.d("COMM", "remoteList size now = ${items.size}")
-    }
-
-    /**
-     * Function to upload to server, then refresh if successful
-     *
-     * @param item - Drawing item to upload to server
-     */
-    fun shareToServer(item: DrawingItem) = viewModelScope.launch {
-        if (remoteRepo.upload(item.name, item.drawing!!)) {
-            refreshRemoteList()
+    fun loginAndFetch(email: String, password: String) {
+        viewModelScope.launch {
+            val success = ApiClient.login(email, password)
+            _isLoggedIn.value = success
+            if (success) {
+                val names = ApiClient.listImages()
+                val items = names.mapNotNull { fn ->
+                    ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
+                }
+                _remoteImages.value = items
+            }
         }
     }
 
     /**
-     * Function to import from remote to local
-     *
-     * @param item - Drawing item to import
+     * Shares a drawing to the server and refreshes the remote list.
      */
-    fun importRemoteToLocal(item: DrawingItem) = viewModelScope.launch {
-        addDrawing(item.name, item.drawing)
-        Log.d("IMPORT", "VM: adding ${item.name}")
+    fun shareToServer(item: DrawingItem) {
+        viewModelScope.launch {
+            val ok = ApiClient.uploadImage("${item.name}.png", item.drawing!!)
+            if (ok) {
+                val names = ApiClient.listImages()
+                val items = names.mapNotNull { fn ->
+                    ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
+                }
+                _remoteImages.value = items
+            }
+        }
     }
+
 }

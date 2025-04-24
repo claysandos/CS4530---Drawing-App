@@ -62,6 +62,12 @@ android {
             version = "3.22.1"
         }
     }
+    packaging {
+        resources {
+            excludes += "META-INF/INDEX.LIST"
+            excludes += "META-INF/io.netty.versions.properties"
+        }
+    }
 }
 
 dependencies {
@@ -83,6 +89,8 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2023.01.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material:material")
+    implementation(libs.play.services.auth)
+    implementation(libs.androidx.datastore.core.jvm)
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     // Compose testing
@@ -112,8 +120,17 @@ dependencies {
     implementation("io.ktor:ktor-client-core:2.3.5")
     implementation("io.ktor:ktor-client-android:2.3.5")
     implementation("io.ktor:ktor-client-content-negotiation:2.3.5")
-    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.5")
     implementation("io.ktor:ktor-http:2.3.5")
+    implementation("io.ktor:ktor-client-auth:2.3.5")
+    implementation("io.ktor:ktor-server-auth:2.3.5")
+    implementation("io.ktor:ktor-server-core:2.3.5")
+    implementation("io.ktor:ktor-server-auth-jwt:2.3.5")
+    implementation("io.ktor:ktor-server-content-negotiation:2.3.5")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.5")
+    implementation("io.ktor:ktor-server-netty:2.3.5")
+    implementation("io.ktor:ktor-utils:2.3.5")
+    // bcrypt
+    implementation("at.favre.lib:bcrypt:0.9.0")
 
     // JSON serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")

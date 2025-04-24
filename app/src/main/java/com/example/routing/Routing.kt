@@ -1,0 +1,111 @@
+package com.example.routing
+
+import com.example.repository.ImageRepository
+import com.example.routing.request.LoginRequest
+import com.example.routing.request.UserRequest
+import com.example.service.JwtService
+import com.example.service.UserService
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.auth.*
+import io.ktor.server.auth.jwt.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+import io.ktor.http.content.*
+import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.serialization.kotlinx.json.*
+
+fun Application.configureRouting(
+    jwtService: JwtService,
+    userService: UserService,
+    imageRepository: ImageRepository
+) {
+    install(ContentNegotiation) {
+        json()
+    }
+
+    routing {
+        route("/api") {
+            authRoutes(jwtService, userService)
+            userRoutes(userService)
+
+            authenticate {
+                imageRoutes(imageRepository)
+            }
+        }
+    }
+}
+
+fun Route.authRoutes(
+    jwtService: JwtService,
+    userService: UserService
+) {
+    route("/auth") {
+        post("/signup") {
+            val req = call.receive<UserRequest>()
+            val created = userService.save(req.toModel())
+            if (created != null) {
+                call.respond(HttpStatusCode.Created)
+            } else {
+                call.respond(HttpStatusCode.BadRequest, "Username already exists.")
+            }
+        }
+        post("/login") {
+            val req = call.receive<LoginRequest>()
+            val token = jwtService.createJwtToken(req)
+            if (token != null) {
+                call.respond(mapOf("token" to token))
+            } else {
+                call.respond(HttpStatusCode.Unauthorized, "Invalid credentials.")
+            }
+        }
+    }
+}
+
+fun Route.userRoutes(
+    userService: UserService
+) {
+    route("/user") {
+        authenticate {
+            get("/") {
+                val principal = call.principal<JWTPrincipal>()!!
+                val username = principal.payload.getClaim("username").asString()
+                val user = userService.findByUsername(username)
+                if (user != null) call.respond(user)
+                else call.respond(HttpStatusCode.NotFound)
+            }
+        }
+    }
+}
+
+fun Route.imageRoutes(
+    imageRepository: ImageRepository
+) {
+    route("/images") {
+        get("/") {
+            val username = call.principal<JWTPrincipal>()!!.payload.getClaim("username").asString()
+            val files = imageRepository.list(username)
+            call.respond(files)
+        }
+        get("/{filename}") {
+            val username = call.principal<JWTPrincipal>()!!.payload.getClaim("username").asString()
+            val filename = call.parameters["filename"] ?: return@get call.respond(HttpStatusCode.BadRequest)
+            val file = imageRepository.serve(username, filename)
+            if (file != null) call.respondFile(file)
+            else call.respond(HttpStatusCode.NotFound)
+        }
+        post("/{filename}") {
+            val username = call.principal<JWTPrincipal>()!!.payload.getClaim("username").asString()
+            val filename = call.parameters["filename"] ?: return@post call.respond(HttpStatusCode.BadRequest)
+            val multipart = call.receiveMultipart()
+            multipart.forEachPart { part ->
+                if (part is PartData.FileItem) {
+                    imageRepository.save(username, filename, part)
+                }
+                part.dispose()
+            }
+            call.respond(HttpStatusCode.Created)
+        }
+    }
+}
