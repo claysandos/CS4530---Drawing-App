@@ -7,10 +7,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
+import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Text
 import androidx.compose.material.ripple.LocalRippleTheme
 import androidx.compose.material.ripple.RippleAlpha
@@ -27,7 +30,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -84,35 +89,56 @@ class CommunityDrawingListFragment : Fragment() {
                 val images by vm.remoteImages.collectAsState()
 
                 Box {
+                    var email by remember { mutableStateOf("") }
+                    var password by remember { mutableStateOf("") }
                     // "Log In" Button
                     CompositionLocalProvider(LocalRippleTheme provides whiteRippleTheme) {
-                        Button(
-                            onClick = {
-                                // Navigate to DrawingListFragment
-                                findNavController().navigate(R.id.action_communityDrawingListFragment_to_drawingListFragment)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                backgroundColor = Color(0xFFB70202),
-                                contentColor = Color.White
-                            ),
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .testTag("NavigateToDrawingListButton")
-                                .align(Alignment.TopStart)
-                                .padding(top = 3.dp)
-                                .size(150.dp, 42.dp)
-                                .indication(interactionSource, rememberRipple(color = Color.White)),
-                            interactionSource = interactionSource
-                        )
-                        {
-                            Text("Local Drawings")
+                        Column(Modifier.align(Alignment.Center)){
+                            // Username field
+                            OutlinedTextField(
+                                value = email,
+                                onValueChange = { email = it },
+                                label = { Text("Email") },
+                                modifier = Modifier
+                                    .testTag("EmailField")
+                                    .align(Alignment.CenterHorizontally)
+                            )
+                            // Password field
+                            OutlinedTextField(
+                                value = password,
+                                onValueChange = { password = it },
+                                label = { Text("Password") },
+                                modifier = Modifier
+                                    .testTag("PasswordField")
+                                    .align(Alignment.CenterHorizontally)
+                            )
                         }
 
                         if(!isLoggedIn){
                             Button(
                                 onClick = {
-                                    // Navigate to DrawingFragment
-                                    findNavController().navigate(R.id.action_drawingListFragment_to_drawingFragment)
+                                    if(email != "" && password != "") {
+                                        if (!vm.loginAndFetch(email, password)) {
+                                            Toast.makeText(
+                                                context,
+                                                "Incorrect email address or password",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        } else {
+                                            Toast.makeText(
+                                                context,
+                                                "User successfully logged in.",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                    else {
+                                        Toast.makeText(
+                                            context,
+                                            "Fields must contain an email address and password to log in.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
                                 },
                                 colors = ButtonDefaults.buttonColors(
                                     backgroundColor = Color(0xFFB70202),
@@ -130,6 +156,54 @@ class CommunityDrawingListFragment : Fragment() {
                             {
                                 // If not authenticated display "Log In", else display shared drawings
                                 Text("Log In")
+                            }
+
+                            // Sign-up Button
+                            Button(
+                                onClick = {
+                                    if(email != "" && password != "")
+                                    {
+                                        vm.signupAndFetch(email, password)
+                                        val signupStatus = true
+                                        if(signupStatus) {
+                                            Toast.makeText(
+                                                context,
+                                                "User successfully created",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                        else{
+                                            Toast.makeText(
+                                                context,
+                                                "User signup failed, try again",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                    else{
+                                        Toast.makeText(
+                                            context,
+                                            "Must input email and password",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    backgroundColor = Color(0xFFB70202),
+                                    contentColor = Color.White
+                                ),
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .testTag("LogInButton")
+                                    .align(Alignment.Center)
+                                    .padding(top = 3.dp)
+                                    .size(88.dp, 42.dp)
+                                    .indication(interactionSource, rememberRipple(color = Color.White)),
+                                interactionSource = interactionSource
+                            )
+                            {
+                                // If not authenticated display "Log In", else display shared drawings
+                                Text("Sign Up")
                             }
                         }else{
                             if (images.isNotEmpty()) {
@@ -157,6 +231,28 @@ class CommunityDrawingListFragment : Fragment() {
                             }
                         }
                     }
+                        // Local Drawing List Button
+                        Button(
+                            onClick = {
+                                // Navigate to DrawingListFragment
+                                findNavController().navigate(R.id.action_communityDrawingListFragment_to_drawingListFragment)
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                backgroundColor = Color(0xFFB70202),
+                                contentColor = Color.White
+                            ),
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .testTag("NavigateToDrawingListButton")
+                                .align(Alignment.TopStart)
+                                .padding(top = 3.dp)
+                                .size(150.dp, 42.dp)
+                                .indication(interactionSource, rememberRipple(color = Color.White)),
+                            interactionSource = interactionSource
+                        )
+                        {
+                            Text("Local Drawings")
+                        }
                 }
             }
         }

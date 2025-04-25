@@ -2,6 +2,7 @@ package com.example.drawingapp
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.drawingapp.network.ApiClient
@@ -105,21 +106,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val observableClickedDrawing = actualClickedDrawing as StateFlow<DrawingItem>
 
     /**
-     * Function to add a user to the list
-     *
-     * @param email - user email
-     * @param password - user password
-     */
-    fun addUser(email: String, password: String) {
-        viewModelScope.launch {
-            val newUser = User(email, password)
-
-            repository.insertUser(newUser)
-            actualUserList.update { list -> list + newUser }
-        }
-    }
-
-    /**
      * Function to add a shared drawing to the list
      *
      * @param drawingName - name of new shared drawing
@@ -201,8 +187,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Logs in with given credentials and fetches remote drawings.
      */
-    fun loginAndFetch(email: String, password: String) {
+    fun loginAndFetch(email: String, password: String) : Boolean {
+        var success = false
         viewModelScope.launch {
+            success = ApiClient.login(email, password)
+            _isLoggedIn.value = success
+            if (success) {
+                val names = ApiClient.listImages()
+                val items = names.mapNotNull { fn ->
+                    ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
+                }
+                _remoteImages.value = items
+            }
+        }
+        return success
+    }
+
+    /**
+     * Signs up with given credentials and fetches remote drawings
+     */
+    fun signupAndFetch(email: String, password: String) {
+        viewModelScope.launch {
+            ApiClient.signup(email, password)
             val success = ApiClient.login(email, password)
             _isLoggedIn.value = success
             if (success) {
@@ -230,5 +236,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
+
+
 
 }
