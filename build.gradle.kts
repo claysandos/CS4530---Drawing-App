@@ -5,4 +5,7 @@ plugins {
 
     //KSP is used by room
     alias(libs.plugins.ksp)
+    alias(libs.plugins.android.library) apply false
+
+    kotlin("jvm") version "1.9.24" apply false
 }

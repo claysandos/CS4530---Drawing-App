@@ -1,4 +1,4 @@
-package com.example.repository
+package com.example.network.repository
 
 import io.ktor.http.content.PartData
 import io.ktor.http.content.streamProvider

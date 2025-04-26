@@ -1,8 +1,8 @@
-package com.example.routing.request
+package com.example.network.routing.request
 
 import kotlinx.serialization.Serializable
-import com.example.model.User
-import com.example.util.hashPassword
+import com.example.network.model.User
+import com.example.network.util.hashPassword
 import java.util.UUID
 
 @Serializable

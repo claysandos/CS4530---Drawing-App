@@ -1,4 +1,4 @@
-package com.example.util
+package com.example.network.util
 
 import at.favre.lib.crypto.bcrypt.BCrypt
 import kotlin.text.toCharArray

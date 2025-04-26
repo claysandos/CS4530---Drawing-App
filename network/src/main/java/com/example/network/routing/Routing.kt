@@ -1,11 +1,7 @@
-package com.example.routing
+package com.example.network.routing
 
-import android.util.Log
-import com.example.repository.ImageRepository
-import com.example.routing.request.LoginRequest
-import com.example.routing.request.UserRequest
-import com.example.service.JwtService
-import com.example.service.UserService
+import com.example.network.routing.request.LoginRequest
+import com.example.network.routing.request.UserRequest
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
@@ -18,9 +14,9 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
 
 fun Application.configureRouting(
-    jwtService: JwtService,
-    userService: UserService,
-    imageRepository: ImageRepository
+    jwtService: com.example.network.service.JwtService,
+    userService: com.example.network.service.UserService,
+    imageRepository: com.example.network.repository.ImageRepository
 ) {
     install(ContentNegotiation) {
         json()
@@ -39,16 +35,17 @@ fun Application.configureRouting(
 }
 
 fun Route.authRoutes(
-    jwtService: JwtService,
-    userService: UserService
+    jwtService: com.example.network.service.JwtService,
+    userService: com.example.network.service.UserService
 ) {
     route("/auth") {
         post("/signup") {
+            val raw = call.receiveText()
             val req = call.receive<UserRequest>()
             val created = userService.save(req.toModel())
             if (created != null) {
                 call.respond(HttpStatusCode.Created)
-                Log.i("AUTH", "User signed up")
+                //Log.i("AUTH", "User signed up")
             } else {
                 call.respond(HttpStatusCode.BadRequest, "Username already exists.")
             }
@@ -57,7 +54,7 @@ fun Route.authRoutes(
             val req = call.receive<LoginRequest>()
             val token = jwtService.createJwtToken(req)
             if (token != null) {
-                Log.i("AUTH", "User logged in")
+                //Log.i("AUTH", "User logged in")
                 call.respond(mapOf("token" to token))
             } else {
                 call.respond(HttpStatusCode.Unauthorized, "Invalid credentials.")
@@ -67,7 +64,7 @@ fun Route.authRoutes(
 }
 
 fun Route.userRoutes(
-    userService: UserService
+    userService: com.example.network.service.UserService
 ) {
     route("/user") {
         authenticate {
@@ -76,11 +73,11 @@ fun Route.userRoutes(
                 val username = principal.payload.getClaim("username").asString()
                 val user = userService.findByUsername(username)
                 if (user != null){
-                    Log.i("AUTH", "User found")
+                    //Log.i("AUTH", "User found")
                     call.respond(user)
                 }
                 else {
-                    Log.i("AUTH", "User NOT found")
+                    //Log.i("AUTH", "User NOT found")
                     call.respond(HttpStatusCode.NotFound)
                 }
             }
@@ -89,7 +86,7 @@ fun Route.userRoutes(
 }
 
 fun Route.imageRoutes(
-    imageRepository: ImageRepository
+    imageRepository: com.example.network.repository.ImageRepository
 ) {
     route("/images") {
         get("/") {
@@ -102,11 +99,11 @@ fun Route.imageRoutes(
             val filename = call.parameters["filename"] ?: return@get call.respond(HttpStatusCode.BadRequest)
             val file = imageRepository.serve(username, filename)
             if (file != null) {
-                Log.d("IMAGES", "Image found")
+                //Log.d("IMAGES", "Image found")
                 call.respondFile(file)
             }
             else {
-                Log.d("IMAGES", "Image NOT found")
+                //Log.d("IMAGES", "Image NOT found")
                 call.respond(HttpStatusCode.NotFound)
             }
         }

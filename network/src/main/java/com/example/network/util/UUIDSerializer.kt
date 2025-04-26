@@ -1,4 +1,4 @@
-package com.example.util
+package com.example.network.util
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind

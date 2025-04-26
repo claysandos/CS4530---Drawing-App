@@ -1,4 +1,4 @@
-package com.example.routing.request
+package com.example.network.routing.request
 
 import kotlinx.serialization.Serializable
 

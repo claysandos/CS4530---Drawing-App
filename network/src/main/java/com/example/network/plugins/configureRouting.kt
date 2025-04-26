@@ -1,10 +1,10 @@
-package com.example.plugins
+package com.example.network.plugins
 
-import com.example.repository.ImageRepository
-import com.example.routing.request.LoginRequest
-import com.example.routing.request.UserRequest
-import com.example.service.JwtService
-import com.example.service.UserService
+import com.example.network.repository.ImageRepository
+import com.example.network.routing.request.LoginRequest
+import com.example.network.routing.request.UserRequest
+import com.example.network.service.JwtService
+import com.example.network.service.UserService
 import io.ktor.http.*
 import io.ktor.http.content.*
 import io.ktor.server.application.*
@@ -21,27 +21,29 @@ fun Application.configureRouting(
 ) {
     routing {
         route("/api") {
-            // SIGN UP
-            post("/signup") {
-                val req = call.receive<UserRequest>()
-                val created = userService.save(req.toModel())
-                if (created != null) {
+            route("/auth"){
+                // SIGN UP
+                post("/signup") {
+                    val req = call.receive<UserRequest>()
+                    val created = userService.save(req.toModel())
+                    if (created != null) {
 
-                    call.response.header("id", created.id.toString())
-                    call.respond(HttpStatusCode.Created)
-                } else {
-                    call.respond(HttpStatusCode.BadRequest, "Username already exists")
+                        call.response.header("id", created.id.toString())
+                        call.respond(HttpStatusCode.Created)
+                    } else {
+                        call.respond(HttpStatusCode.BadRequest, "Username already exists")
+                    }
                 }
-            }
 
-            // LOGIN → JWT token
-            post("/login") {
-                val login = call.receive<LoginRequest>()
-                val token = jwtService.createJwtToken(login)
-                if (token != null) {
-                    call.respond(mapOf("token" to token))
-                } else {
-                    call.respond(HttpStatusCode.Unauthorized, "Invalid credentials")
+                // LOGIN → JWT token
+                post("/login") {
+                    val login = call.receive<LoginRequest>()
+                    val token = jwtService.createJwtToken(login)
+                    if (token != null) {
+                        call.respond(mapOf("token" to token))
+                    } else {
+                        call.respond(HttpStatusCode.Unauthorized, "Invalid credentials")
+                    }
                 }
             }
 

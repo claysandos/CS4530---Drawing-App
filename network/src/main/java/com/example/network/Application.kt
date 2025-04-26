@@ -1,16 +1,17 @@
-package com.example
+package com.example.network
 
-import android.util.Log
-import com.example.plugins.configureRouting
-import com.example.plugins.configureSecurity
-import com.example.plugins.configureSerialization
-import com.example.repository.UserRepository
-import com.example.repository.ImageRepository
-import com.example.service.JwtService
-import com.example.service.UserService
+import com.example.network.plugins.configureRouting
+import com.example.network.plugins.configureSecurity
+import com.example.network.plugins.configureSerialization
+import com.example.network.repository.UserRepository
+import com.example.network.repository.ImageRepository
+import com.example.network.service.JwtService
+import com.example.network.service.UserService
+import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 
 fun main() {
     embeddedServer(Netty, port = 8080, host = "0.0.0.0") {

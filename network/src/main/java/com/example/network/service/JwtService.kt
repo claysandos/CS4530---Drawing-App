@@ -1,9 +1,9 @@
-package com.example.service
+package com.example.network.service
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.JWTVerifier
 import com.auth0.jwt.algorithms.Algorithm
-import com.example.routing.request.LoginRequest
+import com.example.network.routing.request.LoginRequest
 import io.ktor.server.auth.jwt.JWTCredential
 import io.ktor.server.auth.jwt.JWTPrincipal
 import at.favre.lib.crypto.bcrypt.BCrypt

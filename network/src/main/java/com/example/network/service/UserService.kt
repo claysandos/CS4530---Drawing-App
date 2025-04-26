@@ -1,10 +1,10 @@
-package com.example.service
+package com.example.network.service
 
-import com.example.model.User
-import com.example.repository.UserRepository
+import com.example.network.model.User
+import com.example.network.repository.UserRepository
 import java.util.UUID
 
-class UserService(private val userRepo: UserRepository) {
+class UserService(private val userRepo: com.example.network.repository.UserRepository) {
     fun findAll(): List<User> = userRepo.findAll()
 
     fun findById(id: String): User? = userRepo.findById(UUID.fromString(id))

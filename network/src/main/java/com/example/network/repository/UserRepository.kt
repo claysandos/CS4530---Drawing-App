@@ -1,6 +1,6 @@
-package com.example.repository
+package com.example.network.repository
 
-import com.example.model.User
+import com.example.network.model.User
 import java.util.UUID
 
 /**
