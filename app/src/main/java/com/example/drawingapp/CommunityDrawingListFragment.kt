@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -93,119 +94,99 @@ class CommunityDrawingListFragment : Fragment() {
                     var password by remember { mutableStateOf("") }
                     // "Log In" Button
                     CompositionLocalProvider(LocalRippleTheme provides whiteRippleTheme) {
-                        Column(Modifier.align(Alignment.Center)){
-                            // Username field
-                            OutlinedTextField(
-                                value = email,
-                                onValueChange = { email = it },
-                                label = { Text("Email") },
-                                modifier = Modifier
-                                    .testTag("EmailField")
-                                    .align(Alignment.CenterHorizontally)
-                            )
-                            // Password field
-                            OutlinedTextField(
-                                value = password,
-                                onValueChange = { password = it },
-                                label = { Text("Password") },
-                                modifier = Modifier
-                                    .testTag("PasswordField")
-                                    .align(Alignment.CenterHorizontally)
-                            )
-                        }
-
                         if(!isLoggedIn){
-                            Button(
-                                onClick = {
-                                    if(email != "" && password != "") {
-                                        if (!vm.loginAndFetch(email, password)) {
-                                            Toast.makeText(
-                                                context,
-                                                "Incorrect email address or password",
-                                                Toast.LENGTH_LONG
-                                            ).show()
-                                        } else {
-                                            Toast.makeText(
-                                                context,
-                                                "User successfully logged in.",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                    }
-                                    else {
-                                        Toast.makeText(
-                                            context,
-                                            "Fields must contain an email address and password to log in.",
-                                            Toast.LENGTH_LONG
-                                        ).show()
-                                    }
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    backgroundColor = Color(0xFFB70202),
-                                    contentColor = Color.White
-                                ),
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .testTag("LogInButton")
-                                    .align(Alignment.Center)
-                                    .padding(top = 3.dp)
-                                    .size(88.dp, 42.dp)
-                                    .indication(interactionSource, rememberRipple(color = Color.White)),
-                                interactionSource = interactionSource
-                            )
-                            {
-                                // If not authenticated display "Log In", else display shared drawings
-                                Text("Log In")
-                            }
+                            Column(Modifier.align(Alignment.Center)){
+                                // Username field
+                                OutlinedTextField(
+                                    value = email,
+                                    onValueChange = { email = it },
+                                    label = { Text("Email") },
+                                    modifier = Modifier
+                                        .testTag("EmailField")
+                                        .align(Alignment.CenterHorizontally)
+                                )
+                                // Password field
+                                OutlinedTextField(
+                                    value = password,
+                                    onValueChange = { password = it },
+                                    label = { Text("Password") },
+                                    modifier = Modifier
+                                        .testTag("PasswordField")
+                                        .align(Alignment.CenterHorizontally)
+                                )
 
-                            // Sign-up Button
-                            Button(
-                                onClick = {
-                                    if(email != "" && password != "")
+                                Row(Modifier.align(Alignment.CenterHorizontally)){
+                                    // Sign-up Button
+                                    Button(
+                                        onClick = {
+                                            if(email != "" && password != "")
+                                            {
+                                                vm.signupAndFetch(email, password)
+                                            }
+                                            else{
+                                                Toast.makeText(
+                                                    context,
+                                                    "Must input email and password",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            backgroundColor = Color(0xFFB70202),
+                                            contentColor = Color.White
+                                        ),
+                                        shape = CircleShape,
+                                        modifier = Modifier
+                                            .testTag("LogInButton")
+                                            .padding(top = 3.dp)
+                                            .size(88.dp, 42.dp)
+                                            .indication(
+                                                interactionSource,
+                                                rememberRipple(color = Color.White)
+                                            ),
+                                        interactionSource = interactionSource
+                                    )
                                     {
-                                        vm.signupAndFetch(email, password)
-                                        val signupStatus = true
-                                        if(signupStatus) {
-                                            Toast.makeText(
-                                                context,
-                                                "User successfully created",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                        else{
-                                            Toast.makeText(
-                                                context,
-                                                "User signup failed, try again",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
+                                        // If not authenticated display "Log In", else display shared drawings
+                                        Text("Sign Up")
                                     }
-                                    else{
-                                        Toast.makeText(
-                                            context,
-                                            "Must input email and password",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                                }
+                                Row(Modifier.align(Alignment.CenterHorizontally)) {
+                                    Button(
+                                        onClick = {
+                                            if(email != "" && password != "") {
+                                                vm.loginAndFetch(email, password)
+                                            }
+                                            else {
+                                                Toast.makeText(
+                                                    context,
+                                                    "Fields must contain an email address and password to log in.",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            } },
+                                        colors = ButtonDefaults.buttonColors(
+                                            backgroundColor = Color(0xFFB70202),
+                                            contentColor = Color.White
+                                        ),
+                                        shape = CircleShape,
+                                        modifier = Modifier
+                                            .testTag("LogInButton")
+                                            .padding(top = 3.dp)
+                                            .size(88.dp, 42.dp)
+                                            .indication(
+                                                interactionSource,
+                                                rememberRipple(color = Color.White)
+                                            ),
+                                        interactionSource = interactionSource
+                                    )
+                                    {
+                                        // If not authenticated display "Log In", else display shared drawings
+                                        Text("Log In")
                                     }
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    backgroundColor = Color(0xFFB70202),
-                                    contentColor = Color.White
-                                ),
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .testTag("LogInButton")
-                                    .align(Alignment.Center)
-                                    .padding(top = 3.dp)
-                                    .size(88.dp, 42.dp)
-                                    .indication(interactionSource, rememberRipple(color = Color.White)),
-                                interactionSource = interactionSource
-                            )
-                            {
-                                // If not authenticated display "Log In", else display shared drawings
-                                Text("Sign Up")
+                                }
                             }
-                        }else{
+                        }
+                        else { // if is logged in, display data
                             if (images.isNotEmpty()) {
                                 LazyColumn(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -227,10 +208,11 @@ class CommunityDrawingListFragment : Fragment() {
                                     modifier = Modifier
                                         .align(Alignment.Center)
                                         .testTag("EmptyCommunityMessage")
-                                )
+                                    )
+                                }
                             }
                         }
-                    }
+
                         // Local Drawing List Button
                         Button(
                             onClick = {

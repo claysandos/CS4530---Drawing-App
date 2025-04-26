@@ -2,7 +2,7 @@ package com.example.drawingapp
 
 import android.app.Application
 import android.graphics.Bitmap
-import android.widget.Toast
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.drawingapp.network.ApiClient
@@ -187,20 +187,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Logs in with given credentials and fetches remote drawings.
      */
-    fun loginAndFetch(email: String, password: String) : Boolean {
-        var success = false
+    fun loginAndFetch(email: String, password: String) {
         viewModelScope.launch {
-            success = ApiClient.login(email, password)
+            val success = ApiClient.login(email, password)
             _isLoggedIn.value = success
             if (success) {
                 val names = ApiClient.listImages()
                 val items = names.mapNotNull { fn ->
                     ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
                 }
+                Log.i("VM", "Login and Fetch successful")
                 _remoteImages.value = items
             }
         }
-        return success
     }
 
     /**
@@ -216,6 +215,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val items = names.mapNotNull { fn ->
                     ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
                 }
+                Log.i("VM", "Sign Up and Fetch successfull")
                 _remoteImages.value = items
             }
         }
@@ -236,7 +236,4 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
-
-
-
 }

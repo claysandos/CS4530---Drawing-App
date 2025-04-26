@@ -16,8 +16,8 @@ class JwtService(
     private val userService: UserService
 ) {
     private val config = app.environment.config
-    private val secret   = config.property("jwt.secret").getString()
     private val issuer   = config.property("jwt.issuer").getString()
+    private val secret   = config.property("jwt.secret").getString()
     private val audience = config.property("jwt.audience").getString()
     val realm = config.property("jwt.realm").getString()
 

@@ -1,5 +1,6 @@
 package com.example.routing
 
+import android.util.Log
 import com.example.repository.ImageRepository
 import com.example.routing.request.LoginRequest
 import com.example.routing.request.UserRequest
@@ -47,6 +48,7 @@ fun Route.authRoutes(
             val created = userService.save(req.toModel())
             if (created != null) {
                 call.respond(HttpStatusCode.Created)
+                Log.i("AUTH", "User signed up")
             } else {
                 call.respond(HttpStatusCode.BadRequest, "Username already exists.")
             }
@@ -55,6 +57,7 @@ fun Route.authRoutes(
             val req = call.receive<LoginRequest>()
             val token = jwtService.createJwtToken(req)
             if (token != null) {
+                Log.i("AUTH", "User logged in")
                 call.respond(mapOf("token" to token))
             } else {
                 call.respond(HttpStatusCode.Unauthorized, "Invalid credentials.")
@@ -72,8 +75,14 @@ fun Route.userRoutes(
                 val principal = call.principal<JWTPrincipal>()!!
                 val username = principal.payload.getClaim("username").asString()
                 val user = userService.findByUsername(username)
-                if (user != null) call.respond(user)
-                else call.respond(HttpStatusCode.NotFound)
+                if (user != null){
+                    Log.i("AUTH", "User found")
+                    call.respond(user)
+                }
+                else {
+                    Log.i("AUTH", "User NOT found")
+                    call.respond(HttpStatusCode.NotFound)
+                }
             }
         }
     }
@@ -92,8 +101,14 @@ fun Route.imageRoutes(
             val username = call.principal<JWTPrincipal>()!!.payload.getClaim("username").asString()
             val filename = call.parameters["filename"] ?: return@get call.respond(HttpStatusCode.BadRequest)
             val file = imageRepository.serve(username, filename)
-            if (file != null) call.respondFile(file)
-            else call.respond(HttpStatusCode.NotFound)
+            if (file != null) {
+                Log.d("IMAGES", "Image found")
+                call.respondFile(file)
+            }
+            else {
+                Log.d("IMAGES", "Image NOT found")
+                call.respond(HttpStatusCode.NotFound)
+            }
         }
         post("/{filename}") {
             val username = call.principal<JWTPrincipal>()!!.payload.getClaim("username").asString()

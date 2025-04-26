@@ -6,6 +6,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.fragment.NavHostFragment
 import com.example.drawingapp.databinding.ActivityMainBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 /**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
@@ -24,10 +27,17 @@ class MainActivity : AppCompatActivity() {
         ActivityMainBinding.inflate(layoutInflater)
     }
 
+    fun startServer(){
+        GlobalScope.launch(Dispatchers.IO){
+            main()
+        }
+    }
+
     // Get instance of VM
     val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        startServer()
         installSplashScreen()
         super.onCreate(savedInstanceState)
         setContentView(activityMainBinding.root)

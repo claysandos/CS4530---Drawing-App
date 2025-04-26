@@ -2,6 +2,7 @@ package com.example.drawingapp.network
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.plugins.auth.*
@@ -36,18 +37,20 @@ object ApiClient {
     }
 
     suspend fun signup(username: String, password: String): Boolean {
-        val resp = client.post("$BASE_URL/signup") {
+        val resp = client.post("$BASE_URL/auth/signup") {
             contentType(ContentType.Application.Json)
             setBody(mapOf("username" to username, "password" to password))
         }
+        Log.d("APICLIENT", "Post signup status: $resp")
         return resp.status == HttpStatusCode.Created
     }
 
     suspend fun login(username: String, password: String): Boolean {
-        val resp = client.post("$BASE_URL/login") {
+        val resp = client.post("$BASE_URL/auth/login") {
             contentType(ContentType.Application.Json)
             setBody(mapOf("username" to username, "password" to password))
         }
+        Log.d("APICLIENT", "Post login status: ${resp}")
         if (resp.status == HttpStatusCode.OK) {
             val map = resp.body<Map<String, String>>()
             Storage.token = map["token"]
