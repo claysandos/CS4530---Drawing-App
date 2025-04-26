@@ -241,7 +241,6 @@ class CommunityDrawingListFragment : Fragment() {
         // Inflate composable list in fragment
         return composeView
     }
-
 }
 
 @Composable

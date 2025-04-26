@@ -1,25 +1,22 @@
 package com.example.service
 
-
 import com.auth0.jwt.JWT
 import com.auth0.jwt.JWTVerifier
 import com.auth0.jwt.algorithms.Algorithm
 import com.example.routing.request.LoginRequest
-import io.ktor.server.application.Application
 import io.ktor.server.auth.jwt.JWTCredential
 import io.ktor.server.auth.jwt.JWTPrincipal
 import at.favre.lib.crypto.bcrypt.BCrypt
 import java.util.Date
 
 class JwtService(
-    private val app: Application,
+    private val secret: String,
+    private val issuer: String,
+    private val audience: String,
+    private val realm: String,
     private val userService: UserService
 ) {
-    private val config = app.environment.config
-    private val issuer   = config.property("jwt.issuer").getString()
-    private val secret   = config.property("jwt.secret").getString()
-    private val audience = config.property("jwt.audience").getString()
-    val realm = config.property("jwt.realm").getString()
+    val jwtRealm = realm
 
     val jwtVerifier: JWTVerifier =
         JWT.require(Algorithm.HMAC256(secret))

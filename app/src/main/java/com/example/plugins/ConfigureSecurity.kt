@@ -8,7 +8,7 @@ import io.ktor.server.auth.jwt.*
 fun Application.configureSecurity(jwtService: JwtService) {
     install(Authentication) {
         jwt {
-            realm    = jwtService.realm
+            realm    = jwtService.jwtRealm
             verifier(jwtService.jwtVerifier)
             validate { cred -> jwtService.customValidator(cred) }
         }
