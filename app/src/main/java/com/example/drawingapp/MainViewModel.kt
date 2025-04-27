@@ -42,8 +42,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _remoteImages : MutableStateFlow<List<DrawingItem>> = MutableStateFlow(listOf())
     val remoteImages = _remoteImages as StateFlow<List<DrawingItem>>
 
-
-
     private val _isLoggedIn = MutableStateFlow(false)
     val isLoggedIn: StateFlow<Boolean> = _isLoggedIn
 
@@ -87,6 +85,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val newDrawing = DrawingItem(drawingName, drawing)
             repository.insertSavedDrawing(newDrawing)
             actualDrawingList.update { list -> list + newDrawing }
+        }
+    }
+
+    /**
+     * Overloaded function to add an existing drawing
+     */
+    fun addDrawing(drawingItem: DrawingItem) {
+        viewModelScope.launch {
+            repository.insertSavedDrawing(drawingItem)
+            actualDrawingList.update { list -> list + drawingItem }
         }
     }
 
@@ -142,7 +150,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (success) {
                 val names = ApiClient.listImages()
                 val items = names.mapNotNull { fn ->
-                    ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
+                    ApiClient.downloadImage(fn)?.let {
+                        val newName = fn.substring(0,fn.length - 4) //remove.png from name
+                        DrawingItem(newName, it)
+                    }
                 }
                 Log.i("VM", "Login and Fetch successful")
                 _remoteImages.value = items
@@ -161,7 +172,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (success) {
                 val names = ApiClient.listImages()
                 val items = names.mapNotNull { fn ->
-                    ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
+                    ApiClient.downloadImage(fn)?.let {
+                        val newName = fn.substring(0,fn.length - 4) // remove.png from name
+                        DrawingItem(newName, it)
+                    }
                 }
                 Log.i("VM", "Sign Up and Fetch successfull")
                 _remoteImages.value = items

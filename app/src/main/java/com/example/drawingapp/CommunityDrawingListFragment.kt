@@ -6,6 +6,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -36,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.navigation.NavController
 import androidx.navigation.fragment.findNavController
 
 /**
@@ -67,7 +68,7 @@ class CommunityDrawingListFragment : Fragment() {
         val mainActivity = activity as MainActivity
         // ComposeView to display composable list in the fragment
         val composeView = ComposeView(requireContext())
-        // Boolean representing whether the user is authenticated in the community server
+
         val vm = mainActivity.viewModel
 
         composeView.apply {
@@ -202,11 +203,13 @@ class CommunityDrawingListFragment : Fragment() {
                                 ) {
                                     itemsIndexed(
                                         items = images,
-                                        key = {_, item -> item.hashCode() })
+                                        key = {_, item -> -item.hashCode() })
                                     {_, drawingItem ->
                                         SharedDrawingItemRow(
                                             drawingItem = drawingItem,
-                                            modifier = Modifier.padding(horizontal = 16.dp)
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            mainActivity.viewModel,
+                                            findNavController()
                                         )
                                     }
                                 }
@@ -254,7 +257,9 @@ class CommunityDrawingListFragment : Fragment() {
 @Composable
 fun SharedDrawingItemRow(
     drawingItem: DrawingItem,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    vm: MainViewModel,
+    nav: NavController
 ) {
     AndroidView(
         factory = { ctx ->
@@ -262,9 +267,17 @@ fun SharedDrawingItemRow(
                 .inflate(R.layout.shared_drawing, null) as ConstraintLayout
             val nameView  = view.findViewById<TextView>(R.id.nameText)
             val imageView = view.findViewById<ImageView>(R.id.previewImage)
+            val importButton = view.findViewById<Button>(R.id.importButton)
 
             nameView.text = drawingItem.name
             drawingItem.drawing?.let { imageView.setImageBitmap(it) }
+
+            importButton.setOnClickListener{
+                val name = drawingItem.name.substring(0,drawingItem.name.length - 4) // remove .png from name
+                vm.replaceDrawing(name, DrawingItem(name, drawingItem.drawing)) // create new drawing
+                nav.navigate(R.id.action_communityDrawingListFragment_to_drawingListFragment)
+            }
+
             view
         },
         modifier = modifier.testTag("SharedItem_${drawingItem.name}")
