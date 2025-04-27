@@ -88,7 +88,7 @@ class DrawingListFragment : Fragment() {
 
                 // User authentication status
                 val userAuthentication =
-                    mainActivity?.viewModel?.observableUserAuthenticationStatus?.collectAsState()?.value
+                    mainActivity?.viewModel?.isLoggedIn?.collectAsState()?.value
 
                 Box {
                     // "New" Button
@@ -171,7 +171,6 @@ class DrawingListFragment : Fragment() {
                                                     .setCancelable(false)
                                                     .setPositiveButton("Yes") { _, _ ->
                                                         // Navigate to CommunityDrawingListFragment
-                                                        mainActivity.viewModel.shareToServer(item)
                                                         findNavController().navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
                                                     }
                                                     .setNeutralButton("Cancel") { dialog, _ ->
@@ -186,10 +185,6 @@ class DrawingListFragment : Fragment() {
                                                     "Uploaded to community!",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
-                                                mainActivity.viewModel.addSharedDrawing(
-                                                    item.name,
-                                                    item.drawing
-                                                )
                                                 findNavController()
                                                     .navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
                                             }

@@ -64,11 +64,28 @@ object ApiClient {
     }
 
     suspend fun listImages(): List<String> {
-        return client.get("$BASE_URL/images").body()
+
+        val token = Storage.token
+        val call = client.get("$BASE_URL/images"){
+            header(HttpHeaders.Authorization, "Bearer $token") // ensure user is authorized
+        }
+
+        Log.d("LIST-IMAGES", "Status: ${call.status}")
+        if(call.status == HttpStatusCode.OK)
+        {
+            return call.body()
+        }
+        else
+            return emptyList()
     }
 
     suspend fun downloadImage(filename: String): Bitmap? {
-        val resp = client.get("$BASE_URL/images/$filename")
+
+        val token = Storage.token
+        val resp = client.get("$BASE_URL/images/$filename"){
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+
         if (resp.status == HttpStatusCode.OK) {
             return withContext(Dispatchers.IO) {
                 val bytes = resp.body<ByteReadChannel>().toInputStream().readBytes()
@@ -97,11 +114,14 @@ object ApiClient {
             )
         }
 
+        val token = Storage.token
         val resp = client.submitFormWithBinaryData(
             "$BASE_URL/images/$filename",
             parts
-        )
-
+        ) {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+        Log.d("UPLOAD-IMAGE", "Status: $resp")
         return resp.status == HttpStatusCode.Created
     }
 }

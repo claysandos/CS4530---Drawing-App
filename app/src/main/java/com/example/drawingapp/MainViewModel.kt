@@ -39,8 +39,10 @@ data class User(val email: String, val password: String)
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: DrawingRepository
 
-    private val _remoteImages = MutableStateFlow<List<DrawingItem>>(emptyList())
-    val remoteImages: StateFlow<List<DrawingItem>> = _remoteImages
+    private val _remoteImages : MutableStateFlow<List<DrawingItem>> = MutableStateFlow(listOf())
+    val remoteImages = _remoteImages as StateFlow<List<DrawingItem>>
+
+
 
     private val _isLoggedIn = MutableStateFlow(false)
     val isLoggedIn: StateFlow<Boolean> = _isLoggedIn
@@ -51,32 +53,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val savedDrawings = repository.getAllSavedDrawings()
             actualDrawingList.value = savedDrawings
-
-            val sharedDrawings = repository.getAllSharedDrawings()
-            actualSharedDrawingList.value = sharedDrawings
-
-            val users = repository.getAllUsers()
-            actualUserList.value = users
+            
         }
     }
 
-    // MODEL - Stores actual user authentication status (mutable)
-    private val actualUserAuthenticationStatus: MutableStateFlow<Boolean> =
-        MutableStateFlow(
-            false
-        )
-
-    // MODEL - Stores actual user list data (mutable)
-    private val actualUserList: MutableStateFlow<List<User>> =
-        MutableStateFlow(
-            listOf()
-        )
-
-    // MODEL - Stores actual shared drawing list data (mutable)
-    private val actualSharedDrawingList: MutableStateFlow<List<DrawingItem>> =
-        MutableStateFlow(
-            listOf()
-        )
 
     // MODEL - Stores actual drawing list data (mutable)
     private val actualDrawingList: MutableStateFlow<List<DrawingItem>> =
@@ -90,34 +70,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             DrawingItem("Default", Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888))
         )
 
-    // VM - Stores read-only user authentication status data that view can see (immutable)
-    val observableUserAuthenticationStatus = actualUserAuthenticationStatus as StateFlow<Boolean>
-
-    // VM - Stores read-only user list data that view can see (immutable)
-    val observableUserList = actualUserList as StateFlow<List<User>>
-
-    // VM - Stores read-only shared drawing list data that view can see (immutable)
-    val observableSharedDrawingList = actualSharedDrawingList as StateFlow<List<DrawingItem>>
-
     // VM - Stores read-only drawing list data that view can see (immutable)
     val observableDrawingList = actualDrawingList as StateFlow<List<DrawingItem>>
 
     // VM - Stores read-only clicked drawing data that view can see (immutable)
     val observableClickedDrawing = actualClickedDrawing as StateFlow<DrawingItem>
-
-    /**
-     * Function to add a shared drawing to the list
-     *
-     * @param drawingName - name of new shared drawing
-     * @param drawing - new shared drawing image
-     */
-    fun addSharedDrawing(drawingName: String, drawing: Bitmap?) {
-        viewModelScope.launch {
-            val newSharedDrawing = DrawingItem(drawingName, drawing)
-            repository.insertSharedDrawing(newSharedDrawing)
-            actualSharedDrawingList.update { list -> list + newSharedDrawing }
-        }
-    }
 
     /**
      * Function to add a drawing to the list
@@ -176,15 +133,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Function to update the server authentication status of the user upon sign-up/log-in
-     */
-    fun updateUserAuthenticationStatus() {
-        actualUserAuthenticationStatus.update {
-            true
-        }
-    }
-
-    /**
      * Logs in with given credentials and fetches remote drawings.
      */
     fun loginAndFetch(email: String, password: String) {
@@ -227,8 +175,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun shareToServer(item: DrawingItem) {
         viewModelScope.launch {
             val ok = ApiClient.uploadImage("${item.name}.png", item.drawing!!)
+            Log.d("SERVER-SHARE", "Status: $ok")
             if (ok) {
                 val names = ApiClient.listImages()
+                Log.d("SERVER-SHARE", "call.body string: $names")
                 val items = names.mapNotNull { fn ->
                     ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
                 }

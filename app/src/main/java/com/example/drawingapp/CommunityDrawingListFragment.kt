@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
@@ -34,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -195,9 +197,12 @@ class CommunityDrawingListFragment : Fragment() {
                                         .align(Alignment.TopCenter)
                                         .padding(top = 60.dp)
                                 ) {
-                                    items(images) { item ->
+                                    itemsIndexed(
+                                        items = images,
+                                        key = {_, item -> item.hashCode() })
+                                    {_, drawingItem ->
                                         SharedDrawingItemRow(
-                                            drawingItem = item,
+                                            drawingItem = drawingItem,
                                             modifier = Modifier.padding(horizontal = 16.dp)
                                         )
                                     }

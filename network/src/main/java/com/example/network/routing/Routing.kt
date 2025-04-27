@@ -60,6 +60,8 @@ fun Route.authRoutes(
                 call.respond(HttpStatusCode.Unauthorized, "Invalid credentials.")
             }
         }
+
+
     }
 }
 
@@ -94,6 +96,7 @@ fun Route.imageRoutes(
             val files = imageRepository.list(username)
             call.respond(files)
         }
+
         get("/{filename}") {
             val username = call.principal<JWTPrincipal>()!!.payload.getClaim("username").asString()
             val filename = call.parameters["filename"] ?: return@get call.respond(HttpStatusCode.BadRequest)
@@ -107,6 +110,7 @@ fun Route.imageRoutes(
                 call.respond(HttpStatusCode.NotFound)
             }
         }
+
         post("/{filename}") {
             val username = call.principal<JWTPrincipal>()!!.payload.getClaim("username").asString()
             val filename = call.parameters["filename"] ?: return@post call.respond(HttpStatusCode.BadRequest)
