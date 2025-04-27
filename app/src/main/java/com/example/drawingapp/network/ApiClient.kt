@@ -11,7 +11,6 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.utils.io.ByteReadChannel
@@ -51,7 +50,7 @@ object ApiClient {
             contentType(ContentType.Application.Json)
             setBody(mapOf("username" to username, "password" to password))
         }
-        Log.d("APICLIENT", "Post login status: ${resp}")
+        Log.d("APICLIENT", "Post login status: ${resp.status}")
         if (resp.status == HttpStatusCode.OK) {
             val map = resp.body<Map<String, String>>()
             Storage.token = map["token"]
