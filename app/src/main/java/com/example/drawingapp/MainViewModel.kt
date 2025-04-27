@@ -198,7 +198,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val names = ApiClient.listImages()
                 Log.d("SERVER-SHARE", "call.body string: $names")
                 val items = names.mapNotNull { fn ->
-                    ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
+                    ApiClient.downloadImage(fn)?.let {
+                        val newName = fn.substring(0,fn.length - 4) //remove.png from name
+                        DrawingItem(newName, it)
+                    }
                 }
                 _remoteImages.value = items
             }
