@@ -53,7 +53,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val savedDrawings = repository.getAllSavedDrawings()
             actualDrawingList.value = savedDrawings
-            
+
         }
     }
 

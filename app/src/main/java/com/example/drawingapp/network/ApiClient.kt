@@ -52,12 +52,10 @@ object ApiClient {
             setBody(mapOf("username" to username, "password" to password))
         }
         Log.d("APICLIENT", "Post login status: ${resp}")
-
-        // login is now OK, issue with authorization
-
         if (resp.status == HttpStatusCode.OK) {
             val map = resp.body<Map<String, String>>()
             Storage.token = map["token"]
+            Log.d("APICLIENT-LOGIN", "Map of tokens length: ${Storage.token?.length}")
             return true
         }
         return false

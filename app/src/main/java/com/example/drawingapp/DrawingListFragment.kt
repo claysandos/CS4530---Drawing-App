@@ -187,6 +187,7 @@ class DrawingListFragment : Fragment() {
                                                 ).show()
                                                 findNavController()
                                                     .navigate(R.id.action_drawingListFragment_to_communityDrawingListFragment)
+
                                             }
                                         })
                                 }

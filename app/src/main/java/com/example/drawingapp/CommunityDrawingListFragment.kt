@@ -1,6 +1,7 @@
 package com.example.drawingapp
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -89,7 +90,7 @@ class CommunityDrawingListFragment : Fragment() {
 
                 // Authenticate User in Community Server
                 val isLoggedIn by vm.isLoggedIn.collectAsState()
-                val images by vm.remoteImages.collectAsState()
+
 
                 Box {
                     var email by remember { mutableStateOf("") }
@@ -189,6 +190,8 @@ class CommunityDrawingListFragment : Fragment() {
                             }
                         }
                         else { // if is logged in, display data
+                            val images by vm.remoteImages.collectAsState()
+                            Log.d("SHARED-IMAGES", "Remote image list size: ${images.size}")
                             if (images.isNotEmpty()) {
                                 LazyColumn(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
