@@ -52,9 +52,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val savedDrawings = repository.getAllSavedDrawings()
             actualDrawingList.value = savedDrawings
 
+            val names = ApiClient.listImages()
+            val items = names.mapNotNull { fn ->
+                ApiClient.downloadImage(fn)?.let { DrawingItem(fn, it) }
+            }
+            _remoteImages.value = items
         }
     }
-
 
     // MODEL - Stores actual drawing list data (mutable)
     private val actualDrawingList: MutableStateFlow<List<DrawingItem>> =

@@ -50,7 +50,7 @@ object ApiClient {
             contentType(ContentType.Application.Json)
             setBody(mapOf("username" to username, "password" to password))
         }
-        Log.d("APICLIENT", "Post login status: ${resp}")
+        Log.d("APICLIENT", "Post login status: ${resp.status}")
         if (resp.status == HttpStatusCode.OK) {
             val map = resp.body<Map<String, String>>()
             Storage.token = map["token"]
