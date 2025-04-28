@@ -48,6 +48,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val dao = DrawingDatabase.getDatabase(application).drawingDao()
         repository = DrawingRepository(dao, application)
+
+        viewModelScope.launch {
+            val savedDrawings = repository.getAllSavedDrawings()
+            actualDrawingList.value = savedDrawings
+        }
     }
 
     // MODEL - Stores actual drawing list data (mutable)
