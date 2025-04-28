@@ -2,7 +2,6 @@ package com.example.drawingapp.network
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.plugins.auth.*
@@ -19,6 +18,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
+/**
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 3
+ * Date: April 28, 2025
+ *
+ * ApiClient class representing a client and its methods to interact with the server
+ */
 object ApiClient {
     private const val BASE_URL = "http://10.0.2.2:8080/api"
     private val client = HttpClient {
@@ -36,52 +43,69 @@ object ApiClient {
         }
     }
 
+    /**
+     * Suspend function to sign a user up for the app server using an email and password
+     *
+     * @param username - user email address
+     * @param password - user password
+     */
     suspend fun signup(username: String, password: String): Boolean {
         val resp = client.post("$BASE_URL/auth/signup") {
             contentType(ContentType.Application.Json)
             setBody(mapOf("username" to username, "password" to password))
         }
-        Log.d("APICLIENT", "Post signup status: ${resp}")
         return resp.status == HttpStatusCode.Created
     }
 
+    /**
+     * Suspend function to log a user into the app server using an email and password
+     *
+     * @param username - user email address
+     * @param password - user password
+     */
     suspend fun login(username: String, password: String): Boolean {
         val resp = client.post("$BASE_URL/auth/login") {
             contentType(ContentType.Application.Json)
             setBody(mapOf("username" to username, "password" to password))
         }
-        Log.d("APICLIENT", "Post login status: ${resp.status}")
+
         if (resp.status == HttpStatusCode.OK) {
             val map = resp.body<Map<String, String>>()
             Storage.token = map["token"]
-            Log.d("APICLIENT-LOGIN", "Map of tokens length: ${Storage.token?.length}")
             return true
         }
         return false
     }
 
+    /**
+     * Suspend function to get all stored shared image names in the server
+     *
+     * @return a list of all shared image names stored in the server
+     */
     suspend fun listImages(): List<String> {
 
         val token = Storage.token
-        val call = client.get("$BASE_URL/images"){
+        val call = client.get("$BASE_URL/images") {
             header(HttpHeaders.Authorization, "Bearer $token") // ensure user is authorized
         }
 
-        Log.d("LIST-IMAGES", "Status: ${call.status}")
-        if(call.status == HttpStatusCode.OK)
-        {
+        if (call.status == HttpStatusCode.OK) {
             return call.body()
-        }
-        else
+        } else
             return emptyList()
     }
 
+    /**
+     * Suspend function to download a shared image from the server using its filename
+     *
+     * @param filename - filename of shared image to download from server
+     * @return the bitmap of the downloaded shared image
+     */
     suspend fun downloadImage(filename: String): Bitmap? {
         val token = Storage.token
-        val resp = client.get("$BASE_URL/images/$filename"){
+        val resp = client.get("$BASE_URL/images/$filename") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
-        Log.d("APICLIENT-DOWNLOADIMAGE", "FN: $filename" + " Response: $resp")
 
         if (resp.status == HttpStatusCode.OK) {
             return withContext(Dispatchers.IO) {
@@ -92,8 +116,15 @@ object ApiClient {
         return null
     }
 
+    /**
+     * Suspend function to upload an image to the server using its filename
+     *
+     * @param filename - filename of image to share to server
+     * @param bitmap - bitmap of image to share to server
+     * @return a boolean representing if the image was successfully uploaded
+     */
     suspend fun uploadImage(filename: String, bitmap: Bitmap): Boolean {
-        // 1) Bitmap → PNG ByteArray
+        // Bitmap → PNG ByteArray
         val baos = ByteArrayOutputStream().apply {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, this)
         }
@@ -118,7 +149,6 @@ object ApiClient {
         ) {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
-        Log.d("UPLOAD-IMAGE", "Status: $resp")
         return resp.status == HttpStatusCode.Created
     }
 }

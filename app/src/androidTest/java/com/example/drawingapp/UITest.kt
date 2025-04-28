@@ -25,14 +25,19 @@ import java.util.Random
 /**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
  * UIDs: u1461344, u1497967, u1430381
- * Course: CS4530 - Drawing App: Phase 2
- * Date: March 28, 2025
+ * Course: CS4530 - Drawing App: Phase 3
+ * Date: April 28, 2025
+ *
+ *  * Run server in terminal before running these tests:
+ *  * .\gradlew :network:run
  *
  * UITest class to test:
  * - Navigating the UI
  * - Creating a drawing in the UI
  * - Editing a drawing in the UI
  * - Deleting a drawing in the UI
+ * - Logging in to the server
+ * - Signing up for the server
  */
 class UITest {
     @get:Rule
@@ -40,8 +45,6 @@ class UITest {
 
     @get:Rule(order = 2)
     val rule = createAndroidComposeRule<MainActivity>()
-
-    val randomNum = Random().nextInt()
 
     /**
      * Navigation Tests
@@ -237,6 +240,8 @@ class UITest {
         // Click "Browse Community Drawings" button to navigate to DrawingListFragment
         onView(withId(R.id.browseCommunityDrawing)).perform(click())
 
+        val randomNum = Random().nextInt()
+
         // Set email
         rule.onNodeWithTag("EmailField").performTextInput("test${randomNum}@gmail.com")
         // Set password
@@ -245,7 +250,7 @@ class UITest {
         rule.onNodeWithTag("SignUpButton").performClick()
         Thread.sleep(7000)
         // Check if shared drawing list is now displayed
-        if(rule.onNodeWithTag("CommunityList").isNotDisplayed())
+        if (rule.onNodeWithTag("CommunityList").isNotDisplayed())
             rule.onNodeWithTag("EmptyCommunityMessage").assertExists()
         else
             rule.onNodeWithTag("CommunityList").assertExists()
@@ -264,7 +269,7 @@ class UITest {
         rule.onNodeWithTag("LogInButton").performClick()
         Thread.sleep(7000)
         // Check if shared drawing list is now displayed
-        if(rule.onNodeWithTag("CommunityList").isNotDisplayed())
+        if (rule.onNodeWithTag("CommunityList").isNotDisplayed())
             rule.onNodeWithTag("EmptyCommunityMessage").assertExists()
         else
             rule.onNodeWithTag("CommunityList").assertExists()

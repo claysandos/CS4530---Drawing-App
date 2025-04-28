@@ -4,10 +4,26 @@ import io.ktor.http.content.PartData
 import io.ktor.http.content.streamProvider
 import java.io.File
 
+/**
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 3
+ * Date: April 28, 2025
+ *
+ * ImageRepository class to:
+ * - List all shared images in the server
+ * - Save a shared image to the server
+ * - Serve a shared image from the server
+ */
 class ImageRepository(baseDir: String) {
     private val uploadRoot: File = File(baseDir).apply { if (!exists()) mkdirs() }
 
-    fun listAll(): List<String>{
+    /**
+     * Function to list all shared images filenames in the server
+     *
+     * @return list of shared image filenames in the server
+     */
+    fun listAll(): List<String> {
         return uploadRoot
             .listFiles()
             ?.filter { it.isFile }
@@ -15,11 +31,14 @@ class ImageRepository(baseDir: String) {
             ?: emptyList()
     }
 
+    /**
+     * Function to save a shared image to the server
+     *
+     * @param filename - filename of shared image to save
+     * @param part - file data entry
+     */
     fun save(filename: String, part: PartData.FileItem) {
-//        val userDir = File(uploadRoot, username)
-//        if (!userDir.exists()) userDir.mkdirs()
-
-        // just save as filename and not .../user/filename
+        // Save as filename
         val target = File(uploadRoot, filename)
         part.streamProvider().use { input ->
             target.outputStream().use { out ->
@@ -28,9 +47,15 @@ class ImageRepository(baseDir: String) {
         }
     }
 
+    /**
+     * Function to serve a shared image from the server
+     *
+     * @param filename - filename of shared image to serve
+     * @return the shared image file if it exists
+     */
     fun serve(filename: String): File? {
         val file = File(uploadRoot, filename)
-        if(file.exists())
+        if (file.exists())
             return file
         else
             return null

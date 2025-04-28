@@ -8,15 +8,15 @@ import androidx.room.RoomDatabase
 /**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
  * UIDs: u1461344, u1497967, u1430381
- * Course: CS4530 - Drawing App: Phase 2
- * Date: March 28, 2025
+ * Course: CS4530 - Drawing App: Phase 3
+ * Date: April 28, 2025
  *
  * Database class to:
  * - Declare the database and its getter
  * - Initialize the DAO
  */
 @Database(
-    entities = [DrawingEntity::class, SharedDrawingEntity::class, UserEntity::class],
+    entities = [DrawingEntity::class],
     version = 2,
     exportSchema = false
 )

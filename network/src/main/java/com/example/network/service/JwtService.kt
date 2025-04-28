@@ -9,6 +9,14 @@ import io.ktor.server.auth.jwt.JWTPrincipal
 import at.favre.lib.crypto.bcrypt.BCrypt
 import java.util.Date
 
+/**
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 3
+ * Date: April 28, 2025
+ *
+ * JWTService class to handle various services in the server
+ */
 class JwtService(
     private val secret: String,
     private val issuer: String,

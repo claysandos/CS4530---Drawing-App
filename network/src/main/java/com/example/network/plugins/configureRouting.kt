@@ -9,11 +9,18 @@ import io.ktor.http.*
 import io.ktor.http.content.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
-import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 
+/**
+ * Author: Clay Sandos, Noah Senesac, Minseo Kim
+ * UIDs: u1461344, u1497967, u1430381
+ * Course: CS4530 - Drawing App: Phase 3
+ * Date: April 28, 2025
+ *
+ * Function that configures the server data routing
+ */
 fun Application.configureRouting(
     jwtService: JwtService,
     userService: UserService,
@@ -21,13 +28,12 @@ fun Application.configureRouting(
 ) {
     routing {
         route("/api") {
-            route("/auth"){
+            route("/auth") {
                 // SIGN UP
                 post("/signup") {
                     val req = call.receive<UserRequest>()
                     val created = userService.save(req.toModel())
                     if (created != null) {
-
                         call.response.header("id", created.id.toString())
                         call.respond(HttpStatusCode.Created)
                     } else {
@@ -49,15 +55,14 @@ fun Application.configureRouting(
 
             authenticate {
                 route("/images") {
+                    // Get all image filenames
                     get {
                         val files = imageRepo.listAll()
                         call.respond(files)
                     }
 
-                    // single file download
+                    // Single file download
                     get("/{filename}") {
-                        // val principal = call.principal<JWTPrincipal>()!!
-                        // val user = principal.payload.getClaim("username").asString()
                         val filename = call.parameters["filename"]!!
                         val file = imageRepo.serve(filename)
                         if (file != null) {
@@ -67,10 +72,8 @@ fun Application.configureRouting(
                         }
                     }
 
-                    // upload
+                    // Single file upload
                     post("/{filename}") {
-                        // val principal = call.principal<JWTPrincipal>()!!
-                        // val user = principal.payload.getClaim("username").asString()
                         val filename = call.parameters["filename"]!!
 
                         call.receiveMultipart().forEachPart { part ->
@@ -78,7 +81,8 @@ fun Application.configureRouting(
                                 is PartData.FileItem -> {
                                     imageRepo.save(filename, part)
                                 }
-                                else -> { }
+
+                                else -> {}
                             }
                             part.dispose()
                         }

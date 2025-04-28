@@ -1,7 +1,6 @@
 package com.example.drawingapp
 
 import android.os.Bundle
-import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Button
@@ -52,8 +50,8 @@ import androidx.navigation.fragment.findNavController
 /**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
  * UIDs: u1461344, u1497967, u1430381
- * Course: CS4530 - Drawing App: Phase 2
- * Date: April 17, 2025
+ * Course: CS4530 - Drawing App: Phase 3
+ * Date: April 28, 2025
  *
  * CommunityDrawingListFragment class to:
  * - Display composable drawing list for Community Drawings
@@ -68,7 +66,7 @@ class CommunityDrawingListFragment : Fragment() {
         val mainActivity = activity as MainActivity
         // ComposeView to display composable list in the fragment
         val composeView = ComposeView(requireContext())
-
+        // MainActivity VM
         val vm = mainActivity.viewModel
 
         composeView.apply {
@@ -92,14 +90,14 @@ class CommunityDrawingListFragment : Fragment() {
                 // Authenticate User in Community Server
                 val isLoggedIn by vm.isLoggedIn.collectAsState()
 
-
                 Box {
+                    // Email & password fields
                     var email by remember { mutableStateOf("") }
                     var password by remember { mutableStateOf("") }
                     // "Log In" Button
                     CompositionLocalProvider(LocalRippleTheme provides whiteRippleTheme) {
-                        if(!isLoggedIn){
-                            Column(Modifier.align(Alignment.Center)){
+                        if (!isLoggedIn) {
+                            Column(Modifier.align(Alignment.Center)) {
                                 // Username field
                                 OutlinedTextField(
                                     value = email,
@@ -119,18 +117,16 @@ class CommunityDrawingListFragment : Fragment() {
                                         .align(Alignment.CenterHorizontally)
                                 )
 
-                                Row(Modifier.align(Alignment.CenterHorizontally)){
+                                Row(Modifier.align(Alignment.CenterHorizontally)) {
                                     // Sign-up Button
                                     Button(
                                         onClick = {
-                                            if(email != "" && password != "")
-                                            {
+                                            if (email != "" && password != "") {
                                                 vm.signupAndFetch(email, password)
-                                            }
-                                            else{
+                                            } else {
                                                 Toast.makeText(
                                                     context,
-                                                    "Must input email and password",
+                                                    "Must input email and password to signup.",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
                                             }
@@ -151,23 +147,22 @@ class CommunityDrawingListFragment : Fragment() {
                                         interactionSource = interactionSource
                                     )
                                     {
-                                        // If not authenticated display "Log In", else display shared drawings
                                         Text("Sign Up")
                                     }
                                 }
                                 Row(Modifier.align(Alignment.CenterHorizontally)) {
                                     Button(
                                         onClick = {
-                                            if(email != "" && password != "") {
+                                            if (email != "" && password != "") {
                                                 vm.loginAndFetch(email, password)
-                                            }
-                                            else {
+                                            } else {
                                                 Toast.makeText(
                                                     context,
-                                                    "Fields must contain an email address and password to log in.",
+                                                    "Must input email and password to login.",
                                                     Toast.LENGTH_LONG
                                                 ).show()
-                                            } },
+                                            }
+                                        },
                                         colors = ButtonDefaults.buttonColors(
                                             backgroundColor = Color(0xFFB70202),
                                             contentColor = Color.White
@@ -184,15 +179,16 @@ class CommunityDrawingListFragment : Fragment() {
                                         interactionSource = interactionSource
                                     )
                                     {
-                                        // If not authenticated display "Log In", else display shared drawings
                                         Text("Log In")
                                     }
                                 }
                             }
                         }
-                        else { // if is logged in, display data
+                        // If logged in, display community drawing list data
+                        else {
+                            // Get community drawings to display
                             val images by vm.remoteImages.collectAsState()
-                            Log.d("SHARED-IMAGES", "Remote image list size: ${images.size}")
+                            // If community drawings, display them
                             if (images.isNotEmpty()) {
                                 LazyColumn(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -203,8 +199,8 @@ class CommunityDrawingListFragment : Fragment() {
                                 ) {
                                     itemsIndexed(
                                         items = images,
-                                        key = {_, item -> -item.hashCode() })
-                                    {_, drawingItem ->
+                                        key = { _, item -> -item.hashCode() })
+                                    { _, drawingItem ->
                                         SharedDrawingItemRow(
                                             drawingItem = drawingItem,
                                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -213,39 +209,40 @@ class CommunityDrawingListFragment : Fragment() {
                                         )
                                     }
                                 }
+                                // If no community drawings, display a message
                             } else {
                                 Text(
                                     "No community drawings yet.",
                                     modifier = Modifier
                                         .align(Alignment.Center)
                                         .testTag("EmptyCommunityMessage")
-                                    )
-                                }
+                                )
                             }
                         }
+                    }
 
-                        // Local Drawing List Button
-                        Button(
-                            onClick = {
-                                // Navigate to DrawingListFragment
-                                findNavController().navigate(R.id.action_communityDrawingListFragment_to_drawingListFragment)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                backgroundColor = Color(0xFFB70202),
-                                contentColor = Color.White
-                            ),
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .testTag("NavigateToDrawingListButton")
-                                .align(Alignment.TopStart)
-                                .padding(top = 3.dp)
-                                .size(150.dp, 42.dp)
-                                .indication(interactionSource, rememberRipple(color = Color.White)),
-                            interactionSource = interactionSource
-                        )
-                        {
-                            Text("Local Drawings")
-                        }
+                    // Local drawing list button
+                    Button(
+                        onClick = {
+                            // Navigate to DrawingListFragment
+                            findNavController().navigate(R.id.action_communityDrawingListFragment_to_drawingListFragment)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            backgroundColor = Color(0xFFB70202),
+                            contentColor = Color.White
+                        ),
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .testTag("NavigateToDrawingListButton")
+                            .align(Alignment.TopStart)
+                            .padding(top = 3.dp)
+                            .size(150.dp, 42.dp)
+                            .indication(interactionSource, rememberRipple(color = Color.White)),
+                        interactionSource = interactionSource
+                    )
+                    {
+                        Text("Local Drawings")
+                    }
                 }
             }
         }
@@ -265,16 +262,19 @@ fun SharedDrawingItemRow(
         factory = { ctx ->
             val view = android.view.LayoutInflater.from(ctx)
                 .inflate(R.layout.shared_drawing, null) as ConstraintLayout
-            val nameView  = view.findViewById<TextView>(R.id.nameText)
+            val nameView = view.findViewById<TextView>(R.id.nameText)
             val imageView = view.findViewById<ImageView>(R.id.previewImage)
             val importButton = view.findViewById<Button>(R.id.importButton)
 
             nameView.text = drawingItem.name
             drawingItem.drawing?.let { imageView.setImageBitmap(it) }
 
-            importButton.setOnClickListener{
+            importButton.setOnClickListener {
                 val name = drawingItem.name
-                vm.replaceDrawing(name, DrawingItem(name, drawingItem.drawing)) // create new drawing
+                vm.replaceDrawing(
+                    name,
+                    DrawingItem(name, drawingItem.drawing)
+                ) // create new drawing
                 nav.navigate(R.id.action_communityDrawingListFragment_to_drawingListFragment)
             }
 

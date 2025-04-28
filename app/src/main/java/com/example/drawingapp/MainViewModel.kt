@@ -17,33 +17,22 @@ import kotlinx.coroutines.launch
 data class DrawingItem(val name: String, val drawing: Bitmap?)
 
 /**
- * Data class representing a user of the server
- */
-data class User(val email: String, val password: String)
-
-/**
  * Author: Clay Sandos, Noah Senesac, Minseo Kim
  * UIDs: u1461344, u1497967, u1430381
- * Course: CS4530 - Drawing App: Phase 2
- * Date: March 28, 2025
+ * Course: CS4530 - Drawing App: Phase 3
+ * Date: April 28, 2025
  *
  * MainViewModel class to:
  * - Get drawings list data (model) that the views can see (view-model) from database
  * - Add, remove, and replace drawings to/from drawings list
- * - Get shared drawings list data (model) that the views can see (view-model) from database
- * - Add shared drawings to shared drawings list
- * - Get users list data (model) that the views can see (view-model) from database
- * - Add users to users list
+ * - Get shared drawings list data (model) that the views can see (view-model) from server database
+ * - Add shared drawings to server database
+ * - Get user logged in data (model) that the views can see (view-model) from server database
+ * - Login/Signup user to server database
  * - Update currently clicked drawing to edit from drawings list
  */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: DrawingRepository
-
-    private val _remoteImages : MutableStateFlow<List<DrawingItem>> = MutableStateFlow(listOf())
-    val remoteImages = _remoteImages as StateFlow<List<DrawingItem>>
-
-    private val _isLoggedIn = MutableStateFlow(false)
-    val isLoggedIn: StateFlow<Boolean> = _isLoggedIn
 
     init {
         val dao = DrawingDatabase.getDatabase(application).drawingDao()
@@ -54,6 +43,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             actualDrawingList.value = savedDrawings
         }
     }
+
+    // MODEL - Stores actual user logged in data (mutable)
+    private val _isLoggedIn = MutableStateFlow(false)
+
+    // MODEL - Stores actual shared drawing list data (mutable)
+    private val _remoteImages: MutableStateFlow<List<DrawingItem>> = MutableStateFlow(listOf())
 
     // MODEL - Stores actual drawing list data (mutable)
     private val actualDrawingList: MutableStateFlow<List<DrawingItem>> =
@@ -66,6 +61,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         MutableStateFlow(
             DrawingItem("Default", Bitmap.createBitmap(500, 500, Bitmap.Config.ARGB_8888))
         )
+
+    // VM - Stores read-only user logged in data that view can see (immutable)
+    val isLoggedIn: StateFlow<Boolean> = _isLoggedIn
+
+    // VM - Stores read-only shared drawing list data that view can see (immutable)
+    val remoteImages = _remoteImages as StateFlow<List<DrawingItem>>
 
     // VM - Stores read-only drawing list data that view can see (immutable)
     val observableDrawingList = actualDrawingList as StateFlow<List<DrawingItem>>
@@ -84,16 +85,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val newDrawing = DrawingItem(drawingName, drawing)
             repository.insertSavedDrawing(newDrawing)
             actualDrawingList.update { list -> list + newDrawing }
-        }
-    }
-
-    /**
-     * Overloaded function to add an existing drawing
-     */
-    fun addDrawing(drawingItem: DrawingItem) {
-        viewModelScope.launch {
-            repository.insertSavedDrawing(drawingItem)
-            actualDrawingList.update { list -> list + drawingItem }
         }
     }
 
@@ -153,7 +144,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     ApiClient.downloadImage(fn)?.let {
                         Log.d("LOGIN-FETCH", "FN: $fn")
 
-                        val newName = fn.substring(0,fn.length - 4) //remove.png from name
+                        val newName = fn.substring(0, fn.length - 4) //remove.png from name
                         DrawingItem(newName, it)
                     }
                 }
@@ -177,7 +168,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val items = names.mapNotNull { fn ->
                     ApiClient.downloadImage(fn)?.let {
                         Log.d("SIGNUP-FETCH", "FN: $fn")
-                        val newName = fn.substring(0,fn.length - 4) // remove.png from name
+                        val newName = fn.substring(0, fn.length - 4) // remove.png from name
                         DrawingItem(newName, it)
                     }
                 }
@@ -199,7 +190,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 Log.d("SERVER-SHARE", "call.body string: $names")
                 val items = names.mapNotNull { fn ->
                     ApiClient.downloadImage(fn)?.let {
-                        val newName = fn.substring(0,fn.length - 4) //remove.png from name
+                        val newName = fn.substring(0, fn.length - 4) //remove.png from name
                         DrawingItem(newName, it)
                     }
                 }
