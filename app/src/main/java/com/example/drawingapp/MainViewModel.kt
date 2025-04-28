@@ -153,8 +153,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _isLoggedIn.value = success
             if (success) {
                 val names = ApiClient.listImages()
+                Log.d("LOGIN-FETCH", "call.body string: $names")
                 val items = names.mapNotNull { fn ->
                     ApiClient.downloadImage(fn)?.let {
+                        Log.d("LOGIN-FETCH", "FN: $fn")
+
                         val newName = fn.substring(0,fn.length - 4) //remove.png from name
                         DrawingItem(newName, it)
                     }
@@ -175,8 +178,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _isLoggedIn.value = success
             if (success) {
                 val names = ApiClient.listImages()
+                Log.d("SIGNUP-FETCH", "call.body string: $names")
                 val items = names.mapNotNull { fn ->
                     ApiClient.downloadImage(fn)?.let {
+                        Log.d("SIGNUP-FETCH", "FN: $fn")
                         val newName = fn.substring(0,fn.length - 4) // remove.png from name
                         DrawingItem(newName, it)
                     }

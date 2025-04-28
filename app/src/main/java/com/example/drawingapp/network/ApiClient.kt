@@ -77,11 +77,11 @@ object ApiClient {
     }
 
     suspend fun downloadImage(filename: String): Bitmap? {
-
         val token = Storage.token
         val resp = client.get("$BASE_URL/images/$filename"){
             header(HttpHeaders.Authorization, "Bearer $token")
         }
+        Log.d("APICLIENT-DOWNLOADIMAGE", "FN: $filename" + " Response: $resp")
 
         if (resp.status == HttpStatusCode.OK) {
             return withContext(Dispatchers.IO) {

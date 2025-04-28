@@ -50,18 +50,16 @@ fun Application.configureRouting(
             authenticate {
                 route("/images") {
                     get {
-                        val principal = call.principal<JWTPrincipal>()!!
-                        val user = principal.payload.getClaim("username").asString()
-                        val files = imageRepo.list(user)
+                        val files = imageRepo.listAll()
                         call.respond(files)
                     }
 
                     // single file download
                     get("/{filename}") {
-                        val principal = call.principal<JWTPrincipal>()!!
-                        val user = principal.payload.getClaim("username").asString()
+                        // val principal = call.principal<JWTPrincipal>()!!
+                        // val user = principal.payload.getClaim("username").asString()
                         val filename = call.parameters["filename"]!!
-                        val file = imageRepo.serve(user, filename)
+                        val file = imageRepo.serve(filename)
                         if (file != null) {
                             call.respondFile(file)
                         } else {
@@ -71,14 +69,14 @@ fun Application.configureRouting(
 
                     // upload
                     post("/{filename}") {
-                        val principal = call.principal<JWTPrincipal>()!!
-                        val user = principal.payload.getClaim("username").asString()
+                        // val principal = call.principal<JWTPrincipal>()!!
+                        // val user = principal.payload.getClaim("username").asString()
                         val filename = call.parameters["filename"]!!
 
                         call.receiveMultipart().forEachPart { part ->
                             when (part) {
                                 is PartData.FileItem -> {
-                                    imageRepo.save(user, filename, part)
+                                    imageRepo.save(filename, part)
                                 }
                                 else -> { }
                             }

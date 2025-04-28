@@ -273,7 +273,7 @@ fun SharedDrawingItemRow(
             drawingItem.drawing?.let { imageView.setImageBitmap(it) }
 
             importButton.setOnClickListener{
-                val name = drawingItem.name.substring(0,drawingItem.name.length - 4) // remove .png from name
+                val name = drawingItem.name
                 vm.replaceDrawing(name, DrawingItem(name, drawingItem.drawing)) // create new drawing
                 nav.navigate(R.id.action_communityDrawingListFragment_to_drawingListFragment)
             }
