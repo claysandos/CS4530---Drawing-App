@@ -1,5 +1,6 @@
 package com.example.drawingapp
 
+import androidx.compose.ui.test.isNotDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -40,6 +41,8 @@ class UITest {
     @get:Rule(order = 2)
     val rule = createAndroidComposeRule<MainActivity>()
 
+    val randomNum = Random().nextInt()
+
     /**
      * Navigation Tests
      */
@@ -78,7 +81,7 @@ class UITest {
         // Click "Browse Community Drawings" button
         onView(withId(R.id.browseCommunityDrawing)).perform(click())
         // Click "Local Drawings" button
-        rule.onNodeWithTag("BackToLocalDrawingsButton").performClick()
+        rule.onNodeWithTag("NavigateToDrawingListButton").performClick()
         // Check that fragment title displays "Drawings" fragment title on navigation to DrawingListFragment
         onView(withId(R.id.fragmentTitle)).check(matches(withText("Drawings")))
     }
@@ -234,17 +237,18 @@ class UITest {
         // Click "Browse Community Drawings" button to navigate to DrawingListFragment
         onView(withId(R.id.browseCommunityDrawing)).perform(click())
 
-        // Random number for test email/password
-        val randomNum = Random()
-
         // Set email
-        rule.onNodeWithTag("EmailField").performTextInput("test${randomNum}")
+        rule.onNodeWithTag("EmailField").performTextInput("test${randomNum}@gmail.com")
         // Set password
         rule.onNodeWithTag("PasswordField").performTextInput("test${randomNum}")
         // Click "Sign Up" button to sign up for an account
         rule.onNodeWithTag("SignUpButton").performClick()
+        Thread.sleep(7000)
         // Check if shared drawing list is now displayed
-        rule.onNodeWithTag("SharedComposeList").assertExists()
+        if(rule.onNodeWithTag("CommunityList").isNotDisplayed())
+            rule.onNodeWithTag("EmptyCommunityMessage").assertExists()
+        else
+            rule.onNodeWithTag("CommunityList").assertExists()
     }
 
     @Test
@@ -253,12 +257,16 @@ class UITest {
         onView(withId(R.id.browseCommunityDrawing)).perform(click())
 
         // Set email
-        rule.onNodeWithTag("EmailField").performTextInput("test@gmail.com")
+        rule.onNodeWithTag("EmailField").performTextInput("noahtest1@gmail.com")
         // Set password
-        rule.onNodeWithTag("PasswordField").performTextInput("test")
+        rule.onNodeWithTag("PasswordField").performTextInput("test123")
         // Click "Log In" button to sign up for an account
         rule.onNodeWithTag("LogInButton").performClick()
+        Thread.sleep(7000)
         // Check if shared drawing list is now displayed
-        rule.onNodeWithTag("SharedComposeList").assertExists()
+        if(rule.onNodeWithTag("CommunityList").isNotDisplayed())
+            rule.onNodeWithTag("EmptyCommunityMessage").assertExists()
+        else
+            rule.onNodeWithTag("CommunityList").assertExists()
     }
 }

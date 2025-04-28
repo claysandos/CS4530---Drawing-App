@@ -141,7 +141,7 @@ class CommunityDrawingListFragment : Fragment() {
                                         ),
                                         shape = CircleShape,
                                         modifier = Modifier
-                                            .testTag("LogInButton")
+                                            .testTag("SignUpButton")
                                             .padding(top = 3.dp)
                                             .size(88.dp, 42.dp)
                                             .indication(

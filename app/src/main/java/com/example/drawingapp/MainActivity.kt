@@ -38,7 +38,7 @@ class MainActivity : AppCompatActivity() {
     val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        startServer()
+        //startServer()
         installSplashScreen()
         super.onCreate(savedInstanceState)
         setContentView(activityMainBinding.root)
